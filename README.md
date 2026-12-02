@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="assets/brand/logo_banner.svg" alt="QuadraLS Logo" width="360" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo_banner_dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo_banner.svg" />
+  <img src="assets/brand/logo_banner.svg" alt="QuadraLS Logo" width="340" />
+</picture>
 
 **Regularized Least Squares recommendation engine & multi-tenant B2B POS Menu API.**
 
