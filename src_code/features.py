@@ -2,14 +2,24 @@
 
 from __future__ import annotations
 
-from typing import Tuple
+from typing import Optional, Sequence, Tuple
 
 import numpy as np
 
 from src_code.data_loader import RestaurantDataset
+from src_code.schemas import CatalogItem, UserEntity
 
 EARTH_RADIUS_KM = 6371.0
 PRICE_LEVEL = {"low": 0.0, "medium": 1.0, "high": 2.0}
+
+POS_FEATURE_NAMES: Tuple[str, ...] = (
+    "category_jaccard",
+    "tag_jaccard",
+    "budget_compatible",
+    "price_affinity",
+    "inv_log_dist",
+    "is_nearby_50km",
+)
 
 CONTEXT_FEATURE_NAMES: Tuple[str, ...] = (
     "inv_log_dist",
@@ -172,3 +182,74 @@ def build_pairwise_context(
             )
 
     return features, dist_km
+
+
+def _haversine_single(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r_lat1, r_lon1, r_lat2, r_lon2 = np.radians([lat1, lon1, lat2, lon2])
+    dlat = r_lat2 - r_lat1
+    dlon = r_lon2 - r_lon1
+    a = np.sin(dlat / 2.0) ** 2 + np.cos(r_lat1) * np.cos(r_lat2) * np.sin(dlon / 2.0) ** 2
+    return float(2.0 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0))))
+
+
+def compute_single_user_pos_features(
+    user: Optional[UserEntity],
+    items: Sequence[CatalogItem],
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Build (n_items, n_pos_features) context matrix and optional distance vector for one user."""
+    n_items = len(items)
+    feats = np.zeros((n_items, len(POS_FEATURE_NAMES)), dtype=np.float64)
+    dists = np.full(n_items, np.nan, dtype=np.float64)
+
+    u_cats = user.preferred_categories if user is not None else frozenset()
+    u_tags = user.preferred_tags if user is not None else frozenset()
+    u_budget = user.resolved_budget_tier() if user is not None else None
+    u_max_price = user.max_price if user is not None else None
+    u_has_geo = user is not None and user.latitude is not None and user.longitude is not None
+
+    for idx, item in enumerate(items):
+        cat_jac = _jaccard(u_cats, item.categories)
+        tag_jac = _jaccard(u_tags, item.tags)
+
+        i_tier = item.resolved_price_tier()
+        if u_max_price is not None and item.price is not None:
+            budget_compat = 1.0 if item.price <= u_max_price else 0.0
+            price_ratio = abs(u_max_price - item.price) / max(u_max_price, 1.0)
+            price_aff = float(np.clip(1.0 - price_ratio, 0.0, 1.0))
+        elif u_budget is not None and i_tier is not None:
+            budget_compat = 1.0 if i_tier <= u_budget else 0.0
+            price_aff = 1.0 - abs(u_budget - i_tier) / 2.0
+        else:
+            budget_compat = 0.5
+            price_aff = 0.5
+
+        if u_has_geo and item.latitude is not None and item.longitude is not None:
+            d_km = _haversine_single(user.latitude, user.longitude, item.latitude, item.longitude)
+            dists[idx] = d_km
+            inv_log_dist = 1.0 / (1.0 + np.log1p(d_km))
+            is_nearby = 1.0 if d_km <= 50.0 else 0.0
+        else:
+            inv_log_dist = 0.5
+            is_nearby = 1.0
+
+        feats[idx] = (cat_jac, tag_jac, budget_compat, price_aff, inv_log_dist, is_nearby)
+
+    return feats, dists
+
+
+def build_pos_feature_tensor(
+    users: Sequence[UserEntity],
+    items: Sequence[CatalogItem],
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Build (n_users, n_items, n_pos_features) tensor and optional distance matrix."""
+    n_users = len(users)
+    n_items = len(items)
+    tensor = np.zeros((n_users, n_items, len(POS_FEATURE_NAMES)), dtype=np.float64)
+    dist_mat = np.full((n_users, n_items), np.nan, dtype=np.float64)
+
+    for u_idx, user in enumerate(users):
+        u_feats, u_dists = compute_single_user_pos_features(user, items)
+        tensor[u_idx] = u_feats
+        dist_mat[u_idx] = u_dists
+
+    return tensor, dist_mat

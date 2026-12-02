@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Menu Recommender — B2B Sandbox</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-dark: #0d9488;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.875rem; }
+    .container {
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; color: #e2e8f0; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: var(--accent);
+      color: #042f2e;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-dark); color: #f8fafc; }
+    button.secondary { background: #334155; color: #e2e8f0; }
+    button.secondary:hover { background: #475569; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .menu-tile {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .menu-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .menu-tile.selected { border-color: var(--accent); background: #134e4a; }
+    .menu-tile.soldout { opacity: 0.45; cursor: not-allowed; }
+    .menu-tile .name { font-weight: 600; font-size: 0.88rem; }
+    .menu-tile .meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .rec-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #334155;
+      color: #e2e8f0;
+      margin-right: 4px;
+    }
+    .badge.accent { background: #0f766e; color: #ccfbf1; }
+    .badge.warn { background: #78350f; color: #fef3c7; }
+    .reasons { font-size: 0.8rem; color: #99f6e4; margin-top: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .kpi .val { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+    .kpi .lbl { font-size: 0.72rem; color: var(--muted); }
+    #statusBar { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>POS Menu Recommender — B2B Interactive Sandbox</h1>
+      <p>Simulasi aplikasi kasir: pilih menu ke keranjang, atur pelanggan/jam makan, dan uji API rekomendasi Least Squares secara live.</p>
+    </div>
+    <div class="row">
+      <a href="/docs" target="_blank"><button class="secondary">OpenAPI /docs</button></a>
+      <button class="secondary" onclick="loadAnalytics()">Refresh Analytics</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside>
+      <div class="card">
+        <h2>1. Koneksi Tenant</h2>
+        <label for="apiKey">X-API-Key (hasil <code>sandbox/seed_demo.py</code>)</label>
+        <input id="apiKey" type="password" placeholder="pos_live_..." />
+        <div class="row" style="margin-top: 10px;">
+          <button onclick="loadCatalog()">Muat Menu POS</button>
+          <button class="secondary" onclick="triggerTrain()">Retrain Model</button>
+        </div>
+        <div id="statusBar">Masukkan API key lalu klik Muat Menu POS.</div>
+      </div>
+
+      <div class="card">
+        <h2>2. Konteks Transaksi Kasir</h2>
+        <label for="userId">Pelanggan (kosongkan untuk Walk-in)</label>
+        <input id="userId" placeholder="Contoh: C001 atau kosong (walk-in)" />
+
+        <label for="mealSlot">Slot Waktu Makan</label>
+        <select id="mealSlot">
+          <option value="">-- Semua Waktu --</option>
+          <option value="morning" selected>Morning (Pagi)</option>
+          <option value="lunch">Lunch (Siang)</option>
+          <option value="afternoon">Afternoon (Sore)</option>
+          <option value="dinner">Dinner (Malam)</option>
+        </select>
+
+        <label for="priceMax">Batas Harga Maksimal (opsional)</label>
+        <input id="priceMax" type="number" placeholder="Contoh: 40000" />
+
+        <label for="prefCat">Kategori Favorit Guest (pisahkan koma)</label>
+        <input id="prefCat" placeholder="Contoh: coffee, pastry" />
+
+        <label>Keranjang Saat Ini (<span id="cartCount">0</span> item)</label>
+        <div id="cartBadges" class="row" style="min-height: 28px;"></div>
+
+        <div class="row" style="margin-top: 14px;">
+          <button onclick="fetchRecommendations()" style="width: 100%;">Dapatkan Rekomendasi POS</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="card">
+        <h2>Katalog Menu POS (Klik untuk Tambah/Hapus dari Keranjang)</h2>
+        <div id="catalogGrid" class="catalog-grid">
+          <div style="color: var(--muted); font-size: 0.88rem;">Belum ada katalog dimuat.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <h2 style="margin: 0;">Rekomendasi Menu / Add-On Kasir</h2>
+          <div id="recMeta"></div>
+        </div>
+        <div id="recList">
+          <div style="color: var(--muted); font-size: 0.88rem;">Klik "Dapatkan Rekomendasi POS" untuk melihat saran menu & alasannya.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Analytics Konversi Tenant (Live)</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="val" id="kpiTotal">0</div><div class="lbl">Requests</div></div>
+          <div class="kpi"><div class="val" id="kpiCtr">0%</div><div class="lbl">CTR</div></div>
+          <div class="kpi"><div class="val" id="kpiConv">0%</div><div class="lbl">Order Conv.</div></div>
+          <div class="kpi"><div class="val" id="kpiLat">0 ms</div><div class="lbl">p95 Latency</div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let catalog = [];
+    const cart = new Set();
+    let lastRecId = null;
+
+    function headers() {
+      const key = document.getElementById("apiKey").value.trim();
+      return { "Content-Type": "application/json", "X-API-Key": key };
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusBar").textContent = msg;
+    }
+
+    function formatIDR(val) {
+      return val == null ? "-" : "Rp" + Number(val).toLocaleString("id-ID");
+    }
+
+    function renderCart() {
+      document.getElementById("cartCount").textContent = cart.size;
+      const box = document.getElementById("cartBadges");
+      box.innerHTML = "";
+      if (cart.size === 0) {
+        box.innerHTML = '<span style="color: var(--muted); font-size: 0.8rem;">Keranjang kosong</span>';
+        return;
+      }
+      cart.forEach(id => {
+        const item = catalog.find(i => i.item_id === id);
+        const span = document.createElement("span");
+        span.className = "badge accent";
+        span.textContent = item ? `${item.name} (${id})` : id;
+        box.appendChild(span);
+      });
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      grid.innerHTML = "";
+      catalog.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "menu-tile" + (cart.has(item.item_id) ? " selected" : "") + (!item.available ? " soldout" : "");
+        div.innerHTML = `
+          <div class="name">${item.name}</div>
+          <div class="meta">${item.item_id} • ${formatIDR(item.price)}</div>
+          <div class="meta">${(item.categories || []).join(", ")}${!item.available ? " • HABIS" : ""}</div>
+        `;
+        if (item.available) {
+          div.onclick = () => {
+            if (cart.has(item.item_id)) cart.delete(item.item_id);
+            else cart.add(item.item_id);
+            renderCatalog();
+            renderCart();
+          };
+        }
+        grid.appendChild(div);
+      });
+      renderCart();
+    }
+
+    async function loadCatalog() {
+      setStatus("Memuat katalog...");
+      const res = await fetch("/v1/items", { headers: headers() });
+      if (!res.ok) {
+        setStatus("Gagal memuat katalog (" + res.status + "). Cek X-API-Key.");
+        return;
+      }
+      catalog = await res.json();
+      renderCatalog();
+      setStatus(`Berhasil memuat ${catalog.length} menu POS.`);
+      loadAnalytics();
+    }
+
+    async function triggerTrain() {
+      setStatus("Melatih ulang model tenant...");
+      const res = await fetch("/v1/model/train", { method: "POST", headers: headers() });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus("Training gagal: " + (data.detail || res.status));
+        return;
+      }
+      setStatus(`Model dilatih: ${data.run_id} (${data.metrics.n_interactions} transaksi).`);
+      loadAnalytics();
+    }
+
+    async function fetchRecommendations() {
+      const userId = document.getElementById("userId").value.trim() || null;
+      const mealSlot = document.getElementById("mealSlot").value || null;
+      const priceMaxRaw = document.getElementById("priceMax").value.trim();
+      const prefCatRaw = document.getElementById("prefCat").value.trim();
+
+      const body = {
+        user_id: userId,
+        cart_item_ids: Array.from(cart),
+        meal_slot: mealSlot,
+        top_n: 5,
+      };
+      if (priceMaxRaw) body.price_max = Number(priceMaxRaw);
+      if (prefCatRaw) {
+        body.guest_profile = {
+          preferred_categories: prefCatRaw.split(",").map(s => s.trim()).filter(Boolean),
+          max_price: priceMaxRaw ? Number(priceMaxRaw) : null,
+        };
+      }
+
+      const res = await fetch("/v1/recommend", {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus("Error rekomendasi: " + (data.detail || res.status));
+        return;
+      }
+
+      lastRecId = data.recommendation_id;
+      document.getElementById("recMeta").innerHTML = `
+        <span class="badge accent">${data.model_mode}</span>
+        <span class="badge">${data.latency_ms} ms</span>
+        ${data.cached ? '<span class="badge warn">CACHE HIT</span>' : ""}
+      `;
+
+      const list = document.getElementById("recList");
+      list.innerHTML = "";
+      if (!data.recommendations.length) {
+        list.innerHTML = '<div style="color: var(--muted);">Tidak ada menu yang cocok dengan filter saat ini.</div>';
+        return;
+      }
+
+      // Log impressions for top recommendation automatically
+      sendFeedback(data.recommendations[0].item_id, "impression", false);
+
+      data.recommendations.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "rec-item";
+        div.innerHTML = `
+          <div>
+            <div><strong>#${item.rank} ${item.name}</strong> <span class="badge">${item.item_id}</span> <span class="badge">${formatIDR(item.price)}</span></div>
+            <div class="meta">Prediksi Rating: ${item.predicted_rating} • Skor: ${item.rank_score} • Kategori: ${item.categories.join(", ")}</div>
+            <div class="reasons">${item.reasons.join(" • ")}</div>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="sendFeedback('${item.item_id}', 'click', true)">Klik</button>
+            <button onclick="addRecommendedToCart('${item.item_id}')">+ Add-On Order</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+      loadAnalytics();
+    }
+
+    async function sendFeedback(itemId, action, showToast) {
+      if (!lastRecId) return;
+      await fetch("/v1/feedback", {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ recommendation_id: lastRecId, item_id: itemId, action }),
+      });
+      if (showToast) {
+        setStatus(`Feedback '${action}' untuk ${itemId} tercatat.`);
+        loadAnalytics();
+      }
+    }
+
+    async function addRecommendedToCart(itemId) {
+      cart.add(itemId);
+      renderCatalog();
+      await sendFeedback(itemId, "order", true);
+    }
+
+    async function loadAnalytics() {
+      const res = await fetch("/v1/analytics/summary", { headers: headers() });
+      if (!res.ok) return;
+      const a = await res.json();
+      document.getElementById("kpiTotal").textContent = a.total_recommendations;
+      document.getElementById("kpiCtr").textContent = (a.ctr * 100).toFixed(1) + "%";
+      document.getElementById("kpiConv").textContent = (a.conversion_rate * 100).toFixed(1) + "%";
+      document.getElementById("kpiLat").textContent = a.p95_latency_ms + " ms";
+    }
+  </script>
+</body>
+</html>

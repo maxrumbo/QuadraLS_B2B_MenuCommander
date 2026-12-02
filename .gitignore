@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+.env
+artifacts/
+*.db
+tmp_*.csv

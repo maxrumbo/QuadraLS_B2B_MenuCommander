@@ -1,51 +1,74 @@
-# Least Squares Food Recommendation
+# Least Squares Food & POS Menu Recommendation Platform
 
-A food and restaurant recommendation system built with regularized **Least Squares** linear algebra techniques on the UCI *Restaurant & Consumer Data* dataset (`138` users, `130` restaurants, `1,161` ratings).
+A regularized **Least Squares** food and restaurant recommendation platform combining:
+1. **Core Linear Algebra Recommender Engine (`src_code/`)** — Masked ALS, Contextual Ridge Least Squares, Implicit Co-visitation Ridge Least Squares, and closed-form **EASE^R** item-to-item basket pairing for POS add-on / cross-sell recommendations.
+2. **Multi-Tenant B2B POS Menu Recommendation API (`api/`)** — FastAPI + PostgreSQL (`JSONB` + Alembic) + Redis cache/queue + async training worker + API key authentication + conversion analytics + interactive POS Sandbox UI.
 
-## Project Overview
+---
 
-- **Full 9-file data pipeline** (`src_code/data_loader.py` & `src_code/features.py`): Integrates explicit ratings (`rating_final.csv`) with restaurant attributes, cuisines, accepted payments, parking, operating hours, and user profiles. Properly separates explicit `0` ratings (`266` entries) from unrated `NaN` pairs.
-- **Regularized Least Squares models** (`src_code/models.py`):
-  - **Bias Ridge LS**: Closed-form Ridge Least Squares estimating $\mu + b_u + b_i$ over observed entries.
-  - **Masked ALS**: Alternating Least Squares with user/item bias terms solved on observed ratings only.
-  - **Hybrid Dual LS** *(default)*: Combines contextual Ridge + Masked ALS rating prediction with user-space implicit co-visitation Ridge Least Squares and contextual compatibility signals (Haversine distance, cuisine Jaccard match, and budget compatibility).
-- **CLI & Enriched Export** (`src_code/least_squares_model.py`): Supports selecting `--user-id`, `--all-users`, `--top-n`, `--target` (`food_rating`, `rating`, `service_rating`), `--model`, and `--max-distance-km` from any working directory.
-- **Offline Evaluation & Visualization** (`src_code/evaluate.py`, `src_code/visualize.py`): 5-fold per-user cross-validation with RMSE, MAE, Precision@5, Recall@5, NDCG@5, and HitRate@5.
+## Quick Start (B2B POS API with Docker + PostgreSQL + Redis)
 
-## Setup
+1. Copy environment template and start the full stack (`postgres`, `redis`, `api`, `worker`):
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+```
+
+2. Seed the Indonesian cafe POS demo catalog (`dataset/sample_pos_cafe.json`) and train its model:
+
+```bash
+python sandbox/seed_demo.py --base-url http://127.0.0.1:8000
+```
+
+3. Open the interactive interfaces:
+   - **POS Kasir Sandbox UI:** `http://127.0.0.1:8000/sandbox`
+   - **Swagger / OpenAPI Docs:** `http://127.0.0.1:8000/docs`
+   - **Health & Metrics:** `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/metrics`
+
+### Example API Request (Walk-In POS Basket Cross-Sell)
+
+```bash
+curl -X POST "http://127.0.0.1:8000/v1/recommend" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: pos_live_YOUR_KEY" \
+  -d '{
+    "cart_item_ids": ["M01"],
+    "meal_slot": "morning",
+    "price_max": 35000,
+    "top_n": 5
+  }'
+```
+
+---
+
+## Core Engine & UCI Benchmark Usage (Local Python)
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Usage
-
-Generate Top-5 recommendations for a single user (default `U1001`):
+Run the UCI CLI recommender, 5-fold cross-validation benchmark, and visualization generator:
 
 ```bash
 python src_code/least_squares_model.py --user-id U1001 --top-n 5
-```
-
-Generate Top-5 recommendations for all `138` users and export to a custom path:
-
-```bash
-python src_code/least_squares_model.py --all-users --top-n 5 --output src_code/hasil_rekomendasi.csv
-```
-
-Run 5-fold cross-validation benchmark and regenerate visualizations:
-
-```bash
 python src_code/evaluate.py
 python src_code/visualize.py
 ```
 
-Run automated tests:
+Run the full automated test suite (core engine + POS engine + FastAPI multi-tenant API):
 
 ```bash
 pytest -v
 ```
 
-## Model Evaluation (5-Fold Cross-Validation on `food_rating`)
+*(Set `TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/pos_recommender` to run API integration tests directly against PostgreSQL.)*
+
+---
+
+## Model Evaluation (5-Fold Cross-Validation on UCI `food_rating`)
 
 | Model | RMSE | MAE | Precision@5 | Recall@5 | NDCG@5 | HitRate@5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -54,11 +77,7 @@ pytest -v
 | Masked ALS | 0.6980 | 0.5908 | 0.0249 | 0.0803 | 0.0570 | 0.1245 |
 | **Hybrid Dual LS** | **0.7013** | **0.5918** | **0.1152** | **0.3864** | **0.2853** | **0.5174** |
 
-## Visualization
-
-- **Top-5 Recommendations (`visualization/bar chart.png`)**: Predicted food ratings (`0–2` scale), ranking scores, cuisines, and distances for user `U1001`.
-- **User-Item Matrix Heatmap (`visualization/heatmap.png`)**: Top-25 most active users × Top-25 most rated restaurants, clearly separating explicit `0` ratings from unrated cells.
-- **Model Comparison (`visualization/model_comparison.png`)**: Rating prediction error (`RMSE`, `MAE`) and Top-5 ranking performance (`NDCG@5`, `HitRate@5`).
+## Visualizations
 
 ![Bar chart](visualization/bar%20chart.png)
 
@@ -66,15 +85,24 @@ pytest -v
 
 ![Model comparison](visualization/model_comparison.png)
 
+---
+
 ## Repository Structure
 
-- `dataset/`: Raw restaurant, consumer, and rating CSV files (9 datasets + `dataset/README`).
-- `src_code/data_loader.py`: CSV loader, missing-value normalization, and masked rating matrix builder.
-- `src_code/features.py`: Pairwise contextual feature extractor (Haversine distance, cuisine, payment, budget, ambience, smoking, alcohol, dress, parking, hours).
-- `src_code/models.py`: `LegacyZeroFilledLeastSquares`, `BiasLeastSquaresRecommender`, `MaskedALSRecommender`, and `HybridLeastSquaresRecommender`.
-- `src_code/least_squares_model.py`: Main CLI script for generating recommendations.
-- `src_code/evaluate.py`: 5-fold cross-validation benchmark script (`src_code/evaluation_results.csv`).
-- `src_code/visualize.py`: Chart generator writing PNG outputs into `visualization/`.
-- `src_code/hasil_rekomendasi.csv`: Default recommendation output for `U1001`.
-- `tests/test_recommender.py`: Automated `pytest` suite (`9` tests).
-- `visualization/`: Saved PNG charts.
+- `src_code/` — Pure Python/NumPy/SciPy recommendation engine:
+  - `schemas.py` — Generic POS menu, user profile, interaction, and recommendation schemas.
+  - `adapters/uci_adapter.py` — Adapter mapping the 9 UCI CSV datasets into generic schemas.
+  - `features.py` — UCI contextual features and POS menu features (optional location, tags/categories, budget).
+  - `models.py` — `LegacyZeroFilledLeastSquares`, `BiasLeastSquaresRecommender`, `MaskedALSRecommender`, `HybridLeastSquaresRecommender`.
+  - `pos_engine.py` — `ItemPairingLeastSquares` (EASE^R basket cross-sell) and `POSMenuRecommender` (cold-start, walk-in, meal-slot lift, explainability).
+  - `artifacts.py` — Fast `.npz` + `manifest.json` model persistence.
+  - `least_squares_model.py`, `evaluate.py`, `visualize.py` — CLI, 5-fold CV benchmark, and chart generator.
+- `api/` — Multi-tenant B2B FastAPI service:
+  - `main.py`, `config.py`, `schemas.py`, `security.py`, `observability.py`, `worker.py`
+  - `db/models.py`, `db/session.py` — SQLAlchemy 2.x PostgreSQL (`JSONB`) schema & sessions.
+  - `services/cache.py`, `services/recommender_service.py` — Redis/in-memory cache, rate limiter, tenant-isolated training & analytics.
+- `alembic/` — PostgreSQL database migrations (`0001_initial_schema`).
+- `sandbox/` — Interactive POS cashier demo UI (`index.html`) and demo seeding script (`seed_demo.py`).
+- `dataset/` — 9 UCI restaurant CSV files + `sample_pos_cafe.json`.
+- `tests/` — Automated `pytest` suite (`test_recommender.py`, `test_pos_engine.py`, `test_api_service.py`).
+- `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` — Containerization & PostgreSQL CI pipeline.
