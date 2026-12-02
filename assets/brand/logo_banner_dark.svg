@@ -1,14 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 64" width="340" height="64" role="img" aria-label="QuadraLS — Least Squares POS Recommendation API">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 52" width="840" height="52" role="img" aria-label="QuadraLS — Regularized Least Squares recommendation engine and multi-tenant B2B POS Menu API.">
   <!-- Solid quadrant icon mark (dark mode) -->
-  <rect x="4.5" y="12.5" width="39" height="39" rx="6" fill="#18181B" stroke="#3F3F46" stroke-width="1"/>
-  <rect x="11"  y="19"   width="11" height="11" rx="1.5" fill="#3F3F46"/>
-  <rect x="26"  y="19"   width="11" height="11" rx="1.5" fill="#14B8A6"/>
-  <rect x="11"  y="34"   width="11" height="11" rx="1.5" fill="#F4F4F5"/>
-  <rect x="26"  y="34"   width="11" height="5"  rx="1"   fill="#F4F4F5"/>
-  <rect x="26"  y="41"   width="5"  height="4"  rx="1"   fill="#71717A"/>
-  <rect x="33"  y="41"   width="4"  height="4"  rx="1"   fill="#14B8A6"/>
+  <rect x="0.5" y="6.5" width="39" height="39" rx="6" fill="#18181B" stroke="#3F3F46" stroke-width="1"/>
+  <rect x="7"   y="13"  width="11" height="11" rx="1.5" fill="#3F3F46"/>
+  <rect x="22"  y="13"  width="11" height="11" rx="1.5" fill="#14B8A6"/>
+  <rect x="7"   y="28"  width="11" height="11" rx="1.5" fill="#F4F4F5"/>
+  <rect x="22"  y="28"  width="11" height="5"  rx="1"   fill="#F4F4F5"/>
+  <rect x="22"  y="35"  width="5"  height="4"  rx="1"   fill="#71717A"/>
+  <rect x="29"  y="35"  width="4"  height="4"  rx="1"   fill="#14B8A6"/>
 
-  <!-- Wordmark -->
-  <text x="58" y="34" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.4" fill="#F4F4F5">Quadra<tspan fill="#14B8A6">LS</tspan></text>
-  <text x="59" y="50" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.1" fill="#A1A1AA">LEAST SQUARES POS RECOMMENDATION API</text>
+  <!-- Inline brand title -->
+  <text x="54" y="34" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.4" fill="#F4F4F5">Quadra<tspan fill="#14B8A6">LS</tspan></text>
+
+  <!-- Subtle vertical separator -->
+  <rect x="182" y="16" width="1.5" height="20" fill="#3F3F46"/>
+
+  <!-- Single-line left-aligned caption -->
+  <text x="198" y="31" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#D4D4D8">Regularized Least Squares recommendation engine &amp; multi-tenant B2B POS Menu API.</text>
 </svg>

@@ -1,11 +1,10 @@
-<div align="center">
-
-<h1>
-  <img src="assets/brand/logo.svg" alt="QuadraLS Logo" width="38" align="center" />
-  &nbsp;QuadraLS
-</h1>
-
-<p><strong>Regularized Least Squares recommendation engine &amp; multi-tenant B2B POS Menu API.</strong></p>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo_banner_dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo_banner.svg" />
+    <img src="assets/brand/logo_banner.svg" alt="QuadraLS — Regularized Least Squares recommendation engine & multi-tenant B2B POS Menu API." width="840" />
+  </picture>
+</p>
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-B2B%20API-009688?style=flat-square&logo=fastapi&logoColor=white)
@@ -13,8 +12,6 @@
 ![Redis](https://img.shields.io/badge/Redis-7%20Cache%20%26%20Queue-DC382D?style=flat-square&logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/Pytest-22%20Passing-22C55E?style=flat-square&logo=pytest&logoColor=white)
-
-</div>
 
 ---
 
