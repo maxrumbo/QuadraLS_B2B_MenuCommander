@@ -47,6 +47,7 @@ from api.services.cache import build_cache_backend
 from api.services.recommender_service import RecommenderService
 
 SANDBOX_HTML_PATH = PROJECT_ROOT / "sandbox" / "index.html"
+SANDBOX_LOGO_PATH = PROJECT_ROOT / "sandbox" / "logo.svg"
 
 
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
@@ -72,7 +73,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         db_engine.dispose()
 
     app = FastAPI(
-        title="B2B POS Menu & F&B Recommendation API",
+        title="QuadraLS — B2B POS Menu Recommendation API",
         description=(
             "Multi-tenant Regularized Least Squares recommendation API for POS cashiers, "
             "QR menus, and F&B apps (member personalization, walk-in cart cross-sell, cold-start)."
@@ -90,7 +91,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app.add_middleware(StructuredLoggingMiddleware)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=list(cfg.allowed_origins),
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -124,6 +125,15 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         if not SANDBOX_HTML_PATH.exists():
             raise HTTPException(status_code=404, detail="Sandbox UI not found.")
         return HTMLResponse(content=SANDBOX_HTML_PATH.read_text(encoding="utf-8"))
+
+    @app.get("/logo.svg", tags=["Sandbox"])
+    def serve_logo() -> Response:
+        if not SANDBOX_LOGO_PATH.exists():
+            raise HTTPException(status_code=404, detail="Logo not found.")
+        return Response(
+            content=SANDBOX_LOGO_PATH.read_text(encoding="utf-8"),
+            media_type="image/svg+xml",
+        )
 
     # --- Admin Tenant & Key Provisioning ---
 
@@ -354,7 +364,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         db: Session = Depends(get_db_session),
     ) -> FeedbackResponse:
         try:
-            event = service.record_feedback(db, tenant.tenant_id, payload)
+            event, synced = service.record_feedback(db, tenant.tenant_id, payload)
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         return FeedbackResponse(
@@ -362,6 +372,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             recommendation_id=event.recommendation_id,
             item_id=event.item_id,
             action=event.action,
+            synced_interactions=synced,
         )
 
     @app.get("/v1/analytics/summary", response_model=AnalyticsSummaryResponse, tags=["Analytics"])

@@ -157,3 +157,18 @@ def test_zero_interaction_catalog_cold_start_fallback() -> None:
     assert mode == "cold_start_contextual"
     assert len(recs) == 3
     assert "M15" not in [r.item_id for r in recs]
+
+
+def test_evaluate_pos_basket_pairing_and_seed_env(tmp_path: Path) -> None:
+    from sandbox.seed_demo import resolve_env_value
+    from src_code.evaluate import evaluate_pos_basket_pairing
+
+    items, _, interactions = _load_sample_pos()
+    metrics = evaluate_pos_basket_pairing(items, interactions, k=3)
+    assert metrics["n_orders"] == 13.0
+    assert 0.0 < metrics["HitRate@3"] <= 1.0
+    assert 0.0 < metrics["MRR@3"] <= 1.0
+
+    fake_env = tmp_path / ".env"
+    fake_env.write_text("# comment\nADMIN_SECRET=custom-secret-123\n", encoding="utf-8")
+    assert resolve_env_value("ADMIN_SECRET", "fallback", env_path=fake_env) == "custom-secret-123"

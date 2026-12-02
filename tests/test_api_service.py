@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from api.config import Settings
 from api.main import create_app
-from api.worker import process_one_job
+from api.worker import process_one_job, retrain_stale_tenants
 from src_code.data_loader import DEFAULT_DATASET_DIR
 
 ADMIN_SECRET = "test-admin-secret"
@@ -64,6 +64,11 @@ def test_health_and_metrics_with_request_id(api_client: TestClient) -> None:
     sb = api_client.get("/sandbox")
     assert sb.status_code == 200
     assert "POS Menu Recommender" in sb.text
+    assert "Quadra" in sb.text
+
+    logo = api_client.get("/logo.svg")
+    assert logo.status_code == 200
+    assert "image/svg+xml" in logo.headers.get("content-type", "")
 
 
 def test_api_key_auth_revocation_and_rate_limit(api_client: TestClient) -> None:
@@ -259,3 +264,65 @@ def test_strict_multi_tenant_isolation(api_client: TestClient) -> None:
         },
     )
     assert fb_cross.status_code == 404
+
+
+def test_closed_feedback_loop_and_stale_auto_retrain(api_client: TestClient) -> None:
+    tenant = _provision_tenant(api_client, "loop_cafe", "Loop Cafe")
+    headers = {"X-API-Key": tenant["api_key"]}
+
+    api_client.post(
+        "/v1/items/upsert",
+        headers=headers,
+        json={
+            "items": [
+                {"item_id": "L1", "name": "Latte", "categories": ["coffee"], "price": 25000},
+                {"item_id": "L2", "name": "Donut", "categories": ["pastry"], "price": 15000},
+                {"item_id": "L3", "name": "Tea", "categories": ["non_coffee"], "price": 18000},
+            ]
+        },
+    )
+    api_client.post("/v1/model/train", headers=headers)
+
+    rec = api_client.post(
+        "/v1/recommend",
+        headers=headers,
+        json={"cart_item_ids": ["L1"], "top_n": 2},
+    ).json()
+
+    # Order feedback syncs accepted add-on + cart item L1 into interactions for future training.
+    fb = api_client.post(
+        "/v1/feedback",
+        headers=headers,
+        json={
+            "recommendation_id": rec["recommendation_id"],
+            "item_id": "L2",
+            "action": "order",
+            "sync_to_interactions": True,
+        },
+    )
+    assert fb.status_code == 200
+    assert fb.json()["synced_interactions"] == 2
+
+    app = api_client.app
+    retrained_first = retrain_stale_tenants(app.state.service, app.state.session_factory)
+    assert "loop_cafe" in retrained_first
+
+    # Running again immediately finds no stale tenants.
+    retrained_second = retrain_stale_tenants(app.state.service, app.state.session_factory)
+    assert retrained_second == []
+
+
+def test_cors_allowed_origins_configuration(tmp_path: Path) -> None:
+    settings = Settings(
+        database_url=f"sqlite:///{(tmp_path / 'cors.db').as_posix()}",
+        redis_url=None,
+        artifact_dir=tmp_path / "artifacts",
+        admin_secret=ADMIN_SECRET,
+        allowed_origins=("https://pos.trusted.id",),
+    )
+    with TestClient(create_app(settings)) as client:
+        ok = client.get("/health", headers={"Origin": "https://pos.trusted.id"})
+        assert ok.headers.get("access-control-allow-origin") == "https://pos.trusted.id"
+
+        blocked = client.get("/health", headers={"Origin": "https://untrusted.example"})
+        assert blocked.headers.get("access-control-allow-origin") is None

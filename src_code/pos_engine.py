@@ -6,6 +6,7 @@ from collections import defaultdict
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
+from scipy import sparse
 
 from src_code.features import POS_FEATURE_NAMES, build_pos_feature_tensor, compute_single_user_pos_features
 from src_code.models import _solve_ridge, _solve_user_space_ridge, MaskedALSRecommender
@@ -35,14 +36,17 @@ class ItemPairingLeastSquares:
         self.reg = reg
         self.weights_: Optional[np.ndarray] = None
 
-    def fit(self, basket_matrix: np.ndarray) -> "ItemPairingLeastSquares":
-        """Fit item-to-item pairing matrix from binary (n_baskets, n_items) matrix."""
+    def fit(self, basket_matrix: np.ndarray | sparse.spmatrix) -> "ItemPairingLeastSquares":
+        """Fit item-to-item pairing matrix from binary (n_baskets, n_items) dense or sparse matrix."""
         n_items = basket_matrix.shape[1]
         if basket_matrix.shape[0] == 0 or n_items == 0:
             self.weights_ = np.zeros((n_items, n_items), dtype=np.float64)
             return self
 
-        gram = basket_matrix.T @ basket_matrix
+        if sparse.issparse(basket_matrix):
+            gram = (basket_matrix.T @ basket_matrix).toarray().astype(np.float64)
+        else:
+            gram = np.asarray(basket_matrix.T @ basket_matrix, dtype=np.float64)
         gram[np.diag_indices(n_items)] += self.reg
         inv_gram = np.linalg.inv(gram)
         diag_inv = np.diag(inv_gram)
@@ -234,12 +238,18 @@ class POSMenuRecommender:
             self.item_factors_ = np.zeros((n_items, 1), dtype=np.float64)
             self.implicit_affinity_ = np.zeros((n_users, n_items), dtype=np.float64)
 
-        # Fit EASE^R item-to-item basket pairing matrix.
+        # Fit EASE^R item-to-item basket pairing matrix using sparse CSR storage.
         basket_rows = [sorted(b) for b in baskets_by_key.values() if len(b) >= 2]
         if basket_rows:
-            basket_mat = np.zeros((len(basket_rows), n_items), dtype=np.float64)
+            row_idx: List[int] = []
+            col_idx: List[int] = []
             for r_idx, item_list in enumerate(basket_rows):
-                basket_mat[r_idx, item_list] = 1.0
+                row_idx.extend([r_idx] * len(item_list))
+                col_idx.extend(item_list)
+            basket_mat = sparse.csr_matrix(
+                (np.ones(len(row_idx), dtype=np.float64), (row_idx, col_idx)),
+                shape=(len(basket_rows), n_items),
+            )
             pairing_model = ItemPairingLeastSquares(reg=self.reg_pairing).fit(basket_mat)
             self.pairing_weights_ = pairing_model.weights_.copy()
         else:

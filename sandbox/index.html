@@ -3,264 +3,670 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>POS Menu Recommender — B2B Sandbox</title>
+  <title>QuadraLS — POS Menu Recommender Console</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #14b8a6;
-      --accent-dark: #0d9488;
-      --warn: #f59e0b;
+      --bg: #f4f4f5;
+      --surface: #ffffff;
+      --surface-alt: #fafafa;
+      --border: #d4d4d8;
+      --border-soft: #e4e4e7;
+      --text: #18181b;
+      --muted: #52525b;
+      --subtle: #71717a;
+      --ink: #18181b;
+      --ink-hover: #27272a;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --ok-text: #166534;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #991b1b;
+      --radius: 6px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
+      font-size: 14px;
     }
+
+    /* Header */
     header {
-      padding: 18px 24px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       flex-wrap: wrap;
-      gap: 12px;
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.875rem; }
-    .container {
-      max-width: 1240px;
-      margin: 20px auto;
-      padding: 0 20px 40px;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-title .accent { color: var(--accent); }
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .header-links { display: flex; gap: 8px; align-items: center; }
+
+    /* Container */
+    .wrapper { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+
+    /* 4-Stage Pipeline Bar */
+    .pipeline {
       display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 20px;
+      grid-template-columns: 1fr 20px 1fr 20px 1fr 20px 1fr;
+      align-items: stretch;
+      gap: 6px;
+      margin-bottom: 18px;
     }
-    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel);
+    .pipe-arrow {
+      display: grid;
+      place-items: center;
+      color: var(--subtle);
+      font-family: var(--mono);
+      font-weight: 700;
+      user-select: none;
+    }
+    @media (max-width: 900px) {
+      .pipeline { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .pipe-arrow { display: none; }
+    }
+    @media (max-width: 540px) { .pipeline { grid-template-columns: 1fr; } }
+
+    .stage {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-top: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .stage.active { border-top-color: var(--ink); }
+    .stage.done { border-top-color: var(--accent); background: var(--surface); }
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .stage-code {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .stage-state {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .stage.active .stage-state { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .stage.done .stage-state { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .stage-name { font-weight: 700; font-size: 13px; color: var(--text); }
+    .stage-ep {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+    .stage-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      border-top: 1px solid var(--border-soft);
+      padding-top: 5px;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 16px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 1rem; color: #e2e8f0; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
-    input, select {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      background: var(--accent);
-      color: #042f2e;
-      transition: background 0.15s;
-    }
-    button:hover { background: var(--accent-dark); color: #f8fafc; }
-    button.secondary { background: #334155; color: #e2e8f0; }
-    button.secondary:hover { background: #475569; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 10px;
-    }
-    .menu-tile {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s;
-    }
-    .menu-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .menu-tile.selected { border-color: var(--accent); background: #134e4a; }
-    .menu-tile.soldout { opacity: 0.45; cursor: not-allowed; }
-    .menu-tile .name { font-weight: 600; font-size: 0.88rem; }
-    .menu-tile .meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
-    .rec-item {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+    .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
       flex-wrap: wrap;
     }
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #334155;
-      color: #e2e8f0;
-      margin-right: 4px;
+    .panel-title { margin: 0; font-size: 14px; font-weight: 700; }
+    .panel-desc { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 16px;
+      align-items: start;
     }
-    .badge.accent { background: #0f766e; color: #ccfbf1; }
-    .badge.warn { background: #78350f; color: #fef3c7; }
-    .reasons { font-size: 0.8rem; color: #99f6e4; margin-top: 4px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
-    .kpi .val { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
-    .kpi .lbl { font-size: 0.72rem; color: var(--muted); }
-    #statusBar { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+
+    /* Controls */
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .grow { flex: 1; min-width: 220px; }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    input.mono { font-family: var(--mono); }
+    input:focus, select:focus { border-color: var(--ink); }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      padding: 8px 13px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--ink);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--ink-hover); }
+    button.accent { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    button.accent:hover { background: #115e59; border-color: #115e59; }
+    button.secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    button.secondary:hover { background: var(--bg); }
+    button.sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Tags (solid, flat, rectangular) */
+    .tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+    .tag.accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .tag.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .tag.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+
+    /* Scenario Strip */
+    .scenarios { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .scenario-btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 5px 10px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .scenario-btn:hover { border-color: var(--ink); background: var(--bg); }
+
+    /* Context Form */
+    .ctx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) { .ctx-grid { grid-template-columns: 1fr; } }
+
+    /* Status Banners */
+    .banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface-alt);
+      font-size: 12.5px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .banner.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .banner.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .banner.err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+
+    /* Menu Catalog Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+      gap: 8px;
+    }
+    .menu-item {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      position: relative;
+    }
+    .menu-item:hover { border-color: var(--ink); }
+    .menu-item.selected {
+      border-color: var(--accent);
+      border-width: 2px;
+      padding: 9px;
+      background: var(--accent-soft);
+    }
+    .menu-item.soldout {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: var(--surface-alt);
+    }
+    .menu-id { font-family: var(--mono); font-size: 10.5px; color: var(--subtle); }
+    .menu-name { font-weight: 600; font-size: 13px; margin: 2px 0; }
+    .menu-price { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); }
+    .menu-cat { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .in-cart-flag {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* Recommendation Rows */
+    .rec-row {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rec-row:first-child { border-left: 3px solid var(--accent); }
+    .rec-name { font-weight: 700; font-size: 13.5px; }
+    .rec-metrics {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .rec-reason {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* Telemetry KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .kpi {
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      background: var(--surface-alt);
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); }
+    .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Payload Inspector */
+    details.inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+    details.inspector summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    pre {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 12px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      margin: 10px 0 0;
+    }
+    code { font-family: var(--mono); font-size: 12px; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>POS Menu Recommender — B2B Interactive Sandbox</h1>
-      <p>Simulasi aplikasi kasir: pilih menu ke keranjang, atur pelanggan/jam makan, dan uji API rekomendasi Least Squares secara live.</p>
-    </div>
-    <div class="row">
-      <a href="/docs" target="_blank"><button class="secondary">OpenAPI /docs</button></a>
-      <button class="secondary" onclick="loadAnalytics()">Refresh Analytics</button>
+    <div class="header-inner">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <rect x="0" y="0" width="40" height="40" rx="6" fill="#18181B"/>
+          <rect x="7" y="7" width="11" height="11" rx="1.5" fill="#3F3F46"/>
+          <rect x="22" y="7" width="11" height="11" rx="1.5" fill="#0F766E"/>
+          <rect x="7" y="22" width="11" height="11" rx="1.5" fill="#F4F4F5"/>
+          <rect x="22" y="22" width="11" height="5" rx="1" fill="#F4F4F5"/>
+          <rect x="22" y="29" width="5" height="4" rx="1" fill="#52525B"/>
+          <rect x="29" y="29" width="4" height="4" rx="1" fill="#0F766E"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">Quadra<span class="accent">LS</span> <span class="tag">v1.0</span></h1>
+          <p class="brand-sub">B2B POS Menu Recommender · Regularized Least Squares Engine</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a href="/docs" target="_blank" style="text-decoration:none;"><button class="secondary sm">OpenAPI /docs</button></a>
+        <a href="/metrics" target="_blank" style="text-decoration:none;"><button class="secondary sm">GET /metrics</button></a>
+        <a href="/health" target="_blank" style="text-decoration:none;"><button class="secondary sm">GET /health</button></a>
+      </div>
     </div>
   </header>
 
-  <div class="container">
-    <aside>
-      <div class="card">
-        <h2>1. Koneksi Tenant</h2>
-        <label for="apiKey">X-API-Key (hasil <code>sandbox/seed_demo.py</code>)</label>
-        <input id="apiKey" type="password" placeholder="pos_live_..." />
-        <div class="row" style="margin-top: 10px;">
-          <button onclick="loadCatalog()">Muat Menu POS</button>
-          <button class="secondary" onclick="triggerTrain()">Retrain Model</button>
+  <div class="wrapper">
+    <!-- 4-Stage Pipeline Indicator -->
+    <section class="pipeline" aria-label="Pipeline Execution Stages">
+      <div id="stage1" class="stage active">
+        <div class="stage-top">
+          <span class="stage-code">STAGE 01</span>
+          <span id="stage1Badge" class="stage-state">WAITING</span>
         </div>
-        <div id="statusBar">Masukkan API key lalu klik Muat Menu POS.</div>
+        <div class="stage-name">Auth & Sync Catalog</div>
+        <div class="stage-ep">GET /v1/items</div>
+        <div id="stage1Meta" class="stage-meta">Authenticate tenant X-API-Key</div>
       </div>
 
-      <div class="card">
-        <h2>2. Konteks Transaksi Kasir</h2>
-        <label for="userId">Pelanggan (kosongkan untuk Walk-in)</label>
-        <input id="userId" placeholder="Contoh: C001 atau kosong (walk-in)" />
+      <div class="pipe-arrow">-&gt;</div>
 
-        <label for="mealSlot">Slot Waktu Makan</label>
-        <select id="mealSlot">
-          <option value="">-- Semua Waktu --</option>
-          <option value="morning" selected>Morning (Pagi)</option>
-          <option value="lunch">Lunch (Siang)</option>
-          <option value="afternoon">Afternoon (Sore)</option>
-          <option value="dinner">Dinner (Malam)</option>
-        </select>
-
-        <label for="priceMax">Batas Harga Maksimal (opsional)</label>
-        <input id="priceMax" type="number" placeholder="Contoh: 40000" />
-
-        <label for="prefCat">Kategori Favorit Guest (pisahkan koma)</label>
-        <input id="prefCat" placeholder="Contoh: coffee, pastry" />
-
-        <label>Keranjang Saat Ini (<span id="cartCount">0</span> item)</label>
-        <div id="cartBadges" class="row" style="min-height: 28px;"></div>
-
-        <div class="row" style="margin-top: 14px;">
-          <button onclick="fetchRecommendations()" style="width: 100%;">Dapatkan Rekomendasi POS</button>
+      <div id="stage2" class="stage">
+        <div class="stage-top">
+          <span class="stage-code">STAGE 02</span>
+          <span id="stage2Badge" class="stage-state">IDLE</span>
         </div>
-      </div>
-    </aside>
-
-    <main>
-      <div class="card">
-        <h2>Katalog Menu POS (Klik untuk Tambah/Hapus dari Keranjang)</h2>
-        <div id="catalogGrid" class="catalog-grid">
-          <div style="color: var(--muted); font-size: 0.88rem;">Belum ada katalog dimuat.</div>
-        </div>
+        <div class="stage-name">Fit Least Squares</div>
+        <div class="stage-ep">POST /v1/model/train</div>
+        <div id="stage2Meta" class="stage-meta">ALS + Ridge + EASE^R bundle</div>
       </div>
 
-      <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-          <h2 style="margin: 0;">Rekomendasi Menu / Add-On Kasir</h2>
-          <div id="recMeta"></div>
+      <div class="pipe-arrow">-&gt;</div>
+
+      <div id="stage3" class="stage">
+        <div class="stage-top">
+          <span class="stage-code">STAGE 03</span>
+          <span id="stage3Badge" class="stage-state">IDLE</span>
         </div>
-        <div id="recList">
-          <div style="color: var(--muted); font-size: 0.88rem;">Klik "Dapatkan Rekomendasi POS" untuk melihat saran menu & alasannya.</div>
-        </div>
+        <div class="stage-name">Serve POS Inference</div>
+        <div class="stage-ep">POST /v1/recommend</div>
+        <div id="stage3Meta" class="stage-meta">Auto-triggers on cart update</div>
       </div>
 
-      <div class="card">
-        <h2>Analytics Konversi Tenant (Live)</h2>
-        <div class="kpi-grid">
-          <div class="kpi"><div class="val" id="kpiTotal">0</div><div class="lbl">Requests</div></div>
-          <div class="kpi"><div class="val" id="kpiCtr">0%</div><div class="lbl">CTR</div></div>
-          <div class="kpi"><div class="val" id="kpiConv">0%</div><div class="lbl">Order Conv.</div></div>
-          <div class="kpi"><div class="val" id="kpiLat">0 ms</div><div class="lbl">p95 Latency</div></div>
+      <div class="pipe-arrow">-&gt;</div>
+
+      <div id="stage4" class="stage">
+        <div class="stage-top">
+          <span class="stage-code">STAGE 04</span>
+          <span id="stage4Badge" class="stage-state">IDLE</span>
         </div>
+        <div class="stage-name">Feedback & Retrain</div>
+        <div class="stage-ep">POST /v1/feedback</div>
+        <div id="stage4Meta" class="stage-meta">Syncs accepted orders to DB</div>
       </div>
-    </main>
+    </section>
+
+    <!-- Stage 01 & 02 Bar -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">01 / 02 · Tenant Connection & Model Training</h2>
+          <p class="panel-desc">Provide tenant <code>X-API-Key</code> generated by <code>python sandbox/seed_demo.py</code> (stored locally in browser).</p>
+        </div>
+        <div id="activeRunTag"></div>
+      </div>
+
+      <div class="row">
+        <div class="grow">
+          <input id="apiKey" class="mono" type="password" placeholder="pos_live_..." />
+        </div>
+        <button onclick="connectTenant()">01 Load Catalog</button>
+        <button class="secondary" onclick="retrainModel()">02 Retrain Model</button>
+      </div>
+
+      <div id="statusBanner" class="banner">
+        <span>Not connected. Run <code>python sandbox/seed_demo.py</code> to obtain a demo tenant API key.</span>
+      </div>
+    </section>
+
+    <!-- Stage 03 & 04 Split Workspace -->
+    <div class="workspace">
+      <!-- Left: POS Order Simulator -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">03 · POS Order Context & Menu Grid</h2>
+            <p class="panel-desc">Click menu items to toggle cart state; inference executes automatically.</p>
+          </div>
+          <button class="secondary sm" onclick="clearCart()">Clear Cart</button>
+        </div>
+
+        <div class="scenarios">
+          <button class="scenario-btn" onclick="applyPreset('walkin_morning')">[PRESET] Walk-in Coffee (Morning)</button>
+          <button class="scenario-btn" onclick="applyPreset('member_lunch')">[PRESET] Member C002 (Lunch)</button>
+          <button class="scenario-btn" onclick="applyPreset('guest_budget')">[PRESET] Cold-Start Budget &lt;= 35k</button>
+        </div>
+
+        <div class="ctx-grid">
+          <div>
+            <label for="userId">Customer ID</label>
+            <select id="userId" onchange="onContextChange()">
+              <option value="">Walk-in (Anonymous)</option>
+              <option value="C001">C001 (Coffee / Pastry)</option>
+              <option value="C002">C002 (Main / Spicy)</option>
+              <option value="C003">C003 (Hot / Snack)</option>
+              <option value="C004">C004 (Main / Dessert)</option>
+              <option value="C005">C005 (Non-Coffee / Snack)</option>
+            </select>
+          </div>
+          <div>
+            <label for="mealSlot">Meal Slot</label>
+            <select id="mealSlot" onchange="onContextChange()">
+              <option value="morning">morning</option>
+              <option value="lunch">lunch</option>
+              <option value="afternoon">afternoon</option>
+              <option value="dinner">dinner</option>
+            </select>
+          </div>
+          <div>
+            <label for="priceMax">Max Price (IDR)</label>
+            <input id="priceMax" class="mono" type="number" placeholder="No limit" onchange="onContextChange()" />
+          </div>
+        </div>
+
+        <div id="cartBanner" class="banner" style="margin-top: 0; margin-bottom: 12px;">
+          <span><strong>Active Cart (0):</strong> Empty</span>
+        </div>
+
+        <div id="catalogGrid" class="menu-grid">
+          <p class="panel-desc">Load tenant catalog in Stage 01 to inspect menu items.</p>
+        </div>
+      </section>
+
+      <!-- Right: Ranked Output + Closed Loop Telemetry -->
+      <div>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Ranked POS Recommendations</h2>
+              <p class="panel-desc">Accept an add-on to test closed-loop feedback ingestion.</p>
+            </div>
+            <div id="recMeta" class="row"></div>
+          </div>
+
+          <div id="recList">
+            <p class="panel-desc">Select an item in the menu grid or trigger a preset scenario.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">04 · Tenant Telemetry & Feedback Loop</h2>
+              <p class="panel-desc">Live metrics from <code>GET /v1/analytics/summary</code>.</p>
+            </div>
+            <button class="secondary sm" onclick="loadAnalytics()">Refresh</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-val" id="kpiReq">0</div><div class="kpi-lbl">Requests</div></div>
+            <div class="kpi"><div class="kpi-val" id="kpiCtr">0%</div><div class="kpi-lbl">CTR</div></div>
+            <div class="kpi"><div class="kpi-val" id="kpiConv">0%</div><div class="kpi-lbl">Order Conv</div></div>
+            <div class="kpi"><div class="kpi-val" id="kpiLat">0 ms</div><div class="kpi-lbl">p95 Latency</div></div>
+          </div>
+
+          <div id="loopBanner" class="banner warn" style="display: none;"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Collapsible Payload Inspector -->
+    <details class="inspector">
+      <summary>PAYLOAD INSPECTOR · Last HTTP Request &amp; Response JSON</summary>
+      <pre id="jsonInspector">{ "status": "idle" }</pre>
+    </details>
   </div>
 
   <script>
+    const STORAGE_KEY = "quadrals_sandbox_api_key";
     let catalog = [];
     const cart = new Set();
     let lastRecId = null;
-
-    function headers() {
-      const key = document.getElementById("apiKey").value.trim();
-      return { "Content-Type": "application/json", "X-API-Key": key };
-    }
-
-    function setStatus(msg) {
-      document.getElementById("statusBar").textContent = msg;
-    }
+    let pendingSynced = 0;
 
     function formatIDR(val) {
-      return val == null ? "-" : "Rp" + Number(val).toLocaleString("id-ID");
+      return val == null ? "-" : "Rp " + Number(val).toLocaleString("id-ID");
+    }
+
+    function getHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "X-API-Key": document.getElementById("apiKey").value.trim(),
+      };
+    }
+
+    function setBanner(html, tone = "") {
+      const el = document.getElementById("statusBanner");
+      el.className = "banner" + (tone ? " " + tone : "");
+      el.innerHTML = `<span>${html}</span>`;
+    }
+
+    function setStage(idx, state, badgeText, metaText) {
+      const box = document.getElementById("stage" + idx);
+      box.classList.remove("active", "done");
+      if (state) box.classList.add(state);
+      if (badgeText) document.getElementById("stage" + idx + "Badge").textContent = badgeText;
+      if (metaText) document.getElementById("stage" + idx + "Meta").textContent = metaText;
+    }
+
+    function inspectJSON(endpoint, requestPayload, responsePayload) {
+      document.getElementById("jsonInspector").textContent = JSON.stringify(
+        { endpoint, request: requestPayload, response: responsePayload },
+        null,
+        2
+      );
     }
 
     function renderCart() {
-      document.getElementById("cartCount").textContent = cart.size;
-      const box = document.getElementById("cartBadges");
-      box.innerHTML = "";
+      const bar = document.getElementById("cartBanner");
       if (cart.size === 0) {
-        box.innerHTML = '<span style="color: var(--muted); font-size: 0.8rem;">Keranjang kosong</span>';
+        bar.innerHTML = "<span><strong>Active Cart (0):</strong> Select items below to test basket cross-sell</span>";
         return;
       }
-      cart.forEach(id => {
-        const item = catalog.find(i => i.item_id === id);
-        const span = document.createElement("span");
-        span.className = "badge accent";
-        span.textContent = item ? `${item.name} (${id})` : id;
-        box.appendChild(span);
+      const tags = Array.from(cart).map(id => {
+        const it = catalog.find(x => x.item_id === id);
+        return `<span class="tag accent">${id} ${it ? it.name : ""}</span>`;
       });
+      bar.innerHTML = `<div class="row"><strong>Active Cart (${cart.size}):</strong> ${tags.join("")}</div>`;
     }
 
     function renderCatalog() {
       const grid = document.getElementById("catalogGrid");
       grid.innerHTML = "";
       catalog.forEach(item => {
+        const selected = cart.has(item.item_id);
         const div = document.createElement("div");
-        div.className = "menu-tile" + (cart.has(item.item_id) ? " selected" : "") + (!item.available ? " soldout" : "");
+        div.className = "menu-item" + (selected ? " selected" : "") + (!item.available ? " soldout" : "");
         div.innerHTML = `
-          <div class="name">${item.name}</div>
-          <div class="meta">${item.item_id} • ${formatIDR(item.price)}</div>
-          <div class="meta">${(item.categories || []).join(", ")}${!item.available ? " • HABIS" : ""}</div>
+          ${selected ? '<span class="in-cart-flag">CART</span>' : ""}
+          <div class="menu-id">${item.item_id}${!item.available ? " · SOLD OUT" : ""}</div>
+          <div class="menu-name">${item.name}</div>
+          <div class="menu-price">${formatIDR(item.price)}</div>
+          <div class="menu-cat">${(item.categories || []).join(", ")}</div>
         `;
         if (item.available) {
           div.onclick = () => {
             if (cart.has(item.item_id)) cart.delete(item.item_id);
             else cart.add(item.item_id);
             renderCatalog();
-            renderCart();
+            fetchRecommendations();
           };
         }
         grid.appendChild(div);
@@ -268,126 +674,208 @@
       renderCart();
     }
 
-    async function loadCatalog() {
-      setStatus("Memuat katalog...");
-      const res = await fetch("/v1/items", { headers: headers() });
+    async function connectTenant() {
+      const key = document.getElementById("apiKey").value.trim();
+      if (!key) {
+        setBanner("Provide an X-API-Key first.", "warn");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, key);
+      setBanner("Fetching tenant catalog via GET /v1/items...");
+
+      const res = await fetch("/v1/items", { headers: getHeaders() });
       if (!res.ok) {
-        setStatus("Gagal memuat katalog (" + res.status + "). Cek X-API-Key.");
+        setBanner(`Authentication failed (HTTP ${res.status}). Check X-API-Key.`, "err");
         return;
       }
       catalog = await res.json();
       renderCatalog();
-      setStatus(`Berhasil memuat ${catalog.length} menu POS.`);
-      loadAnalytics();
+      setStage(1, "done", "DONE", `${catalog.length} catalog items loaded`);
+      setStage(2, "active", "READY", "Checking active model run");
+      setStage(3, "active", "ACTIVE", "Ready for POS inference");
+      setBanner(`Connected. Loaded ${catalog.length} POS menu items.`, "ok");
+
+      await loadAnalytics();
+      await fetchRecommendations();
     }
 
-    async function triggerTrain() {
-      setStatus("Melatih ulang model tenant...");
-      const res = await fetch("/v1/model/train", { method: "POST", headers: headers() });
+    async function retrainModel() {
+      setBanner("Training Least Squares bundle via POST /v1/model/train...");
+      const res = await fetch("/v1/model/train", { method: "POST", headers: getHeaders() });
       const data = await res.json();
+      inspectJSON("POST /v1/model/train", {}, data);
       if (!res.ok) {
-        setStatus("Training gagal: " + (data.detail || res.status));
+        setBanner("Training failed: " + (data.detail || res.status), "err");
         return;
       }
-      setStatus(`Model dilatih: ${data.run_id} (${data.metrics.n_interactions} transaksi).`);
-      loadAnalytics();
+      pendingSynced = 0;
+      document.getElementById("loopBanner").style.display = "none";
+      setStage(2, "done", "DONE", `${data.run_id} (${data.metrics.n_interactions} events)`);
+      document.getElementById("activeRunTag").innerHTML = `<span class="tag ok">ACTIVE RUN: ${data.run_id}</span>`;
+      setBanner(`Model retrained (${data.run_id}, ${data.metrics.n_interactions} interactions). Cache invalidated.`, "ok");
+      await loadAnalytics();
+      await fetchRecommendations();
+    }
+
+    function applyPreset(name) {
+      if (!catalog.length) {
+        setBanner("Load tenant catalog in Stage 01 before running presets.", "warn");
+        return;
+      }
+      cart.clear();
+      if (name === "walkin_morning") {
+        document.getElementById("userId").value = "";
+        document.getElementById("mealSlot").value = "morning";
+        document.getElementById("priceMax").value = "";
+        if (catalog.some(i => i.item_id === "M01")) cart.add("M01");
+      } else if (name === "member_lunch") {
+        document.getElementById("userId").value = "C002";
+        document.getElementById("mealSlot").value = "lunch";
+        document.getElementById("priceMax").value = "";
+        if (catalog.some(i => i.item_id === "M09")) cart.add("M09");
+      } else if (name === "guest_budget") {
+        document.getElementById("userId").value = "";
+        document.getElementById("mealSlot").value = "afternoon";
+        document.getElementById("priceMax").value = "35000";
+      }
+      renderCatalog();
+      fetchRecommendations();
+    }
+
+    function clearCart() {
+      cart.clear();
+      renderCatalog();
+      if (catalog.length) fetchRecommendations();
+    }
+
+    function onContextChange() {
+      if (catalog.length) fetchRecommendations();
     }
 
     async function fetchRecommendations() {
-      const userId = document.getElementById("userId").value.trim() || null;
+      if (!catalog.length) return;
+      const userId = document.getElementById("userId").value || null;
       const mealSlot = document.getElementById("mealSlot").value || null;
       const priceMaxRaw = document.getElementById("priceMax").value.trim();
-      const prefCatRaw = document.getElementById("prefCat").value.trim();
 
-      const body = {
+      const payload = {
         user_id: userId,
         cart_item_ids: Array.from(cart),
         meal_slot: mealSlot,
         top_n: 5,
       };
-      if (priceMaxRaw) body.price_max = Number(priceMaxRaw);
-      if (prefCatRaw) {
-        body.guest_profile = {
-          preferred_categories: prefCatRaw.split(",").map(s => s.trim()).filter(Boolean),
-          max_price: priceMaxRaw ? Number(priceMaxRaw) : null,
-        };
+      if (priceMaxRaw) {
+        payload.price_max = Number(priceMaxRaw);
+        if (!userId) payload.guest_profile = { max_price: Number(priceMaxRaw) };
       }
 
       const res = await fetch("/v1/recommend", {
         method: "POST",
-        headers: headers(),
-        body: JSON.stringify(body),
+        headers: getHeaders(),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
+      inspectJSON("POST /v1/recommend", payload, data);
       if (!res.ok) {
-        setStatus("Error rekomendasi: " + (data.detail || res.status));
+        setBanner("Recommendation error: " + (data.detail || res.status), "err");
         return;
       }
 
       lastRecId = data.recommendation_id;
+      setStage(3, "done", "SERVED", `${data.recommendations.length} items · ${data.latency_ms} ms`);
+      if (data.model_run_id) {
+        setStage(2, "done", "LOADED", `Run ${data.model_run_id}`);
+        document.getElementById("activeRunTag").innerHTML = `<span class="tag ok">ACTIVE RUN: ${data.model_run_id}</span>`;
+      }
+
       document.getElementById("recMeta").innerHTML = `
-        <span class="badge accent">${data.model_mode}</span>
-        <span class="badge">${data.latency_ms} ms</span>
-        ${data.cached ? '<span class="badge warn">CACHE HIT</span>' : ""}
+        <span class="tag accent">${data.model_mode}</span>
+        <span class="tag">${data.latency_ms} ms</span>
+        ${data.cached ? '<span class="tag warn">REDIS HIT</span>' : '<span class="tag">LIVE</span>'}
       `;
 
       const list = document.getElementById("recList");
       list.innerHTML = "";
       if (!data.recommendations.length) {
-        list.innerHTML = '<div style="color: var(--muted);">Tidak ada menu yang cocok dengan filter saat ini.</div>';
+        list.innerHTML = '<p class="panel-desc">No items match current filter constraints.</p>';
         return;
       }
 
-      // Log impressions for top recommendation automatically
       sendFeedback(data.recommendations[0].item_id, "impression", false);
 
       data.recommendations.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "rec-item";
-        div.innerHTML = `
+        const row = document.createElement("div");
+        row.className = "rec-row";
+        row.innerHTML = `
           <div>
-            <div><strong>#${item.rank} ${item.name}</strong> <span class="badge">${item.item_id}</span> <span class="badge">${formatIDR(item.price)}</span></div>
-            <div class="meta">Prediksi Rating: ${item.predicted_rating} • Skor: ${item.rank_score} • Kategori: ${item.categories.join(", ")}</div>
-            <div class="reasons">${item.reasons.join(" • ")}</div>
+            <div class="rec-name">#${item.rank} ${item.name} <span class="tag">${item.item_id}</span> <span class="tag">${formatIDR(item.price)}</span></div>
+            <div class="rec-metrics">rank_score=${item.rank_score} | pred_rating=${item.predicted_rating} | cat=${(item.categories || []).join(",")}</div>
+            <div class="rec-reason">Reason: ${item.reasons.join(" ; ")}</div>
           </div>
           <div class="row">
-            <button class="secondary" onclick="sendFeedback('${item.item_id}', 'click', true)">Klik</button>
-            <button onclick="addRecommendedToCart('${item.item_id}')">+ Add-On Order</button>
+            <button class="secondary sm" onclick="sendFeedback('${item.item_id}', 'click', true)">Log Click</button>
+            <button class="accent sm" onclick="acceptOrder('${item.item_id}')">+ Add Order</button>
           </div>
         `;
-        list.appendChild(div);
+        list.appendChild(row);
       });
-      loadAnalytics();
+      await loadAnalytics();
     }
 
-    async function sendFeedback(itemId, action, showToast) {
+    async function sendFeedback(itemId, action, interactive) {
       if (!lastRecId) return;
-      await fetch("/v1/feedback", {
+      const body = {
+        recommendation_id: lastRecId,
+        item_id: itemId,
+        action,
+        sync_to_interactions: true,
+      };
+      const res = await fetch("/v1/feedback", {
         method: "POST",
-        headers: headers(),
-        body: JSON.stringify({ recommendation_id: lastRecId, item_id: itemId, action }),
+        headers: getHeaders(),
+        body: JSON.stringify(body),
       });
-      if (showToast) {
-        setStatus(`Feedback '${action}' untuk ${itemId} tercatat.`);
-        loadAnalytics();
+      const data = await res.json();
+      if (interactive) {
+        inspectJSON("POST /v1/feedback", body, data);
+        setStage(4, "done", "LOGGED", `Action '${action}' synced (+${data.synced_interactions})`);
+        if (data.synced_interactions > 0) {
+          pendingSynced += data.synced_interactions;
+          const loopBox = document.getElementById("loopBanner");
+          loopBox.style.display = "flex";
+          loopBox.innerHTML = `
+            <span><strong>+${pendingSynced} new interaction(s)</strong> synced to PostgreSQL. Model ready for retrain.</span>
+            <button class="sm" onclick="retrainModel()">Run Stage 02 Retrain</button>
+          `;
+        }
+        await loadAnalytics();
       }
     }
 
-    async function addRecommendedToCart(itemId) {
+    async function acceptOrder(itemId) {
+      await sendFeedback(itemId, "order", true);
       cart.add(itemId);
       renderCatalog();
-      await sendFeedback(itemId, "order", true);
+      await fetchRecommendations();
     }
 
     async function loadAnalytics() {
-      const res = await fetch("/v1/analytics/summary", { headers: headers() });
+      const res = await fetch("/v1/analytics/summary", { headers: getHeaders() });
       if (!res.ok) return;
       const a = await res.json();
-      document.getElementById("kpiTotal").textContent = a.total_recommendations;
-      document.getElementById("kpiCtr").textContent = (a.ctr * 100).toFixed(1) + "%";
-      document.getElementById("kpiConv").textContent = (a.conversion_rate * 100).toFixed(1) + "%";
+      document.getElementById("kpiReq").textContent = a.total_recommendations;
+      document.getElementById("kpiCtr").textContent = (a.ctr * 100).toFixed(0) + "%";
+      document.getElementById("kpiConv").textContent = (a.conversion_rate * 100).toFixed(0) + "%";
       document.getElementById("kpiLat").textContent = a.p95_latency_ms + " ms";
     }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        document.getElementById("apiKey").value = saved;
+        connectTenant();
+      }
+    });
   </script>
 </body>
 </html>

@@ -135,6 +135,11 @@ class FeedbackRequest(BaseModel):
     recommendation_id: str = Field(..., min_length=1, max_length=64)
     item_id: str = Field(..., min_length=1, max_length=128)
     action: Literal["impression", "click", "add_to_cart", "order", "dismiss"]
+    user_id: Optional[str] = Field(default=None, max_length=128)
+    sync_to_interactions: bool = Field(
+        default=True,
+        description="Automatically record click/add_to_cart/order feedback as training interactions.",
+    )
 
 
 class FeedbackResponse(BaseModel):
@@ -142,6 +147,7 @@ class FeedbackResponse(BaseModel):
     recommendation_id: str
     item_id: str
     action: str
+    synced_interactions: int = 0
 
 
 class ModelRunResponse(BaseModel):

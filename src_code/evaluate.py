@@ -186,6 +186,57 @@ def cross_validate_models(
     return pd.DataFrame(rows)
 
 
+def evaluate_pos_basket_pairing(
+    items: List,
+    interactions: List,
+    k: int = 3,
+    reg_pairing: float = 5.0,
+) -> Dict[str, float]:
+    """Evaluate leave-one-order-out POS basket cross-sell (HitRate@K and MRR@K)."""
+    from collections import defaultdict
+    from src_code.pos_engine import POSMenuRecommender
+
+    orders: Dict[str, List] = defaultdict(list)
+    for rec in interactions:
+        if rec.order_id:
+            orders[rec.order_id].append(rec)
+
+    multi_orders = [oid for oid, recs in orders.items() if len({r.item_id for r in recs}) >= 2]
+    if not multi_orders:
+        return {"n_orders": 0.0, f"HitRate@{k}": 0.0, f"MRR@{k}": 0.0}
+
+    hits: List[float] = []
+    mrrs: List[float] = []
+
+    for held_oid in multi_orders:
+        train_recs = [r for r in interactions if r.order_id != held_oid]
+        held_items = sorted({r.item_id for r in orders[held_oid]})
+        held_slot = orders[held_oid][0].meal_slot
+        engine = POSMenuRecommender(reg_pairing=reg_pairing).fit(items, [], train_recs)
+
+        for target_id in held_items:
+            cart_ids = [iid for iid in held_items if iid != target_id]
+            recs, _ = engine.recommend(
+                user_id=None,
+                cart_item_ids=cart_ids,
+                meal_slot=held_slot,
+                top_n=k,
+            )
+            ranked_ids = [r.item_id for r in recs]
+            if target_id in ranked_ids:
+                hits.append(1.0)
+                mrrs.append(1.0 / float(ranked_ids.index(target_id) + 1))
+            else:
+                hits.append(0.0)
+                mrrs.append(0.0)
+
+    return {
+        "n_orders": float(len(multi_orders)),
+        f"HitRate@{k}": round(float(np.mean(hits)), 4),
+        f"MRR@{k}": round(float(np.mean(mrrs)), 4),
+    }
+
+
 def main() -> None:
     """Run evaluation on food_rating and export benchmark results."""
     dataset = load_dataset(DEFAULT_DATASET_DIR, rating_target="food_rating")

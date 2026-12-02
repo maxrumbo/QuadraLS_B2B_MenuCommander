@@ -467,23 +467,62 @@ class RecommenderService:
 
     def record_feedback(
         self, db: Session, tenant_id: str, payload: FeedbackRequest
-    ) -> FeedbackEvent:
-        """Record conversion feedback tied strictly to the tenant's recommendation_id."""
+    ) -> Tuple[FeedbackEvent, int]:
+        """Record conversion feedback and optionally sync positive actions into interactions."""
         rec_log = db.get(RecommendationLog, payload.recommendation_id)
         if rec_log is None or rec_log.tenant_id != tenant_id:
             raise ValueError("recommendation_id not found for this tenant.")
 
+        now = _utcnow()
         event = FeedbackEvent(
             tenant_id=tenant_id,
             recommendation_id=payload.recommendation_id,
             item_id=payload.item_id,
             action=payload.action,
-            created_at=_utcnow(),
+            created_at=now,
         )
         db.add(event)
+
+        synced = 0
+        if payload.sync_to_interactions and payload.action in {"click", "add_to_cart", "order"}:
+            eff_user = payload.user_id or rec_log.user_id or f"walkin_{rec_log.recommendation_id}"
+            order_ref = rec_log.recommendation_id if payload.action in {"add_to_cart", "order"} else None
+            db.add(
+                Interaction(
+                    tenant_id=tenant_id,
+                    user_id=eff_user,
+                    item_id=payload.item_id,
+                    order_id=order_ref,
+                    event_type=payload.action,
+                    value=None,
+                    meal_slot=None,
+                    created_at=now,
+                )
+            )
+            synced += 1
+
+            # Also pair cart items under the same order_id when an add-on order is accepted.
+            if payload.action == "order" and rec_log.cart_item_ids:
+                for cart_item_id in rec_log.cart_item_ids:
+                    if cart_item_id == payload.item_id:
+                        continue
+                    db.add(
+                        Interaction(
+                            tenant_id=tenant_id,
+                            user_id=eff_user,
+                            item_id=cart_item_id,
+                            order_id=order_ref,
+                            event_type="order",
+                            value=None,
+                            meal_slot=None,
+                            created_at=now,
+                        )
+                    )
+                    synced += 1
+
         db.commit()
         db.refresh(event)
-        return event
+        return event, synced
 
     def get_analytics_summary(self, db: Session, tenant_id: str) -> AnalyticsSummaryResponse:
         """Aggregate CTR, order conversion rate, and p95 latency per tenant."""

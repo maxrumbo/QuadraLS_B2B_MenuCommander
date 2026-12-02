@@ -1,6 +1,6 @@
 <div align="center">
 
-# Least Squares Food & POS Menu Recommender
+<img src="visualization/logo_banner.svg" alt="QuadraLS Logo" width="360" />
 
 **Regularized Least Squares recommendation engine & multi-tenant B2B POS Menu API.**
 
@@ -9,7 +9,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20JSONB-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7%20Cache%20%26%20Queue-DC382D?style=flat-square&logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Pytest-19%20Passing-22C55E?style=flat-square&logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/Pytest-22%20Passing-22C55E?style=flat-square&logo=pytest&logoColor=white)
 
 </div>
 
@@ -58,8 +58,8 @@ flowchart LR
 Copy-Item .env.example .env
 docker compose up --build -d
 
-# 2. Seed demo Indonesian cafe POS data & train model
-python sandbox/seed_demo.py --base-url http://127.0.0.1:8000 --admin-secret change-this-admin-secret
+# 2. Seed demo Indonesian cafe POS data & train model (auto-reads .env)
+python sandbox/seed_demo.py
 ```
 
 - **POS Sandbox UI:** `http://127.0.0.1:8000/sandbox`
@@ -107,6 +107,6 @@ pytest -v
 - `alembic/` — PostgreSQL migrations
 - `sandbox/` — Interactive POS UI (`index.html`) & seed script (`seed_demo.py`)
 - `dataset/` — UCI restaurant CSVs + `sample_pos_cafe.json`
-- `tests/` — 19 automated tests (`pytest`)
+- `tests/` — 22 automated tests (`pytest`)
 
 </details>

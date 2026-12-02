@@ -6,11 +6,33 @@ import argparse
 import json
 import os
 from pathlib import Path
+from typing import Optional
 
 import httpx
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_PATH = PROJECT_ROOT / "dataset" / "sample_pos_cafe.json"
+DEFAULT_ENV_PATH = PROJECT_ROOT / ".env"
+
+
+def resolve_env_value(key: str, default: str, env_path: Optional[Path] = None) -> str:
+    """Resolve config value from process env, then .env file, then default."""
+    from_os = os.getenv(key)
+    if from_os:
+        return from_os
+
+    target_env = env_path if env_path is not None else DEFAULT_ENV_PATH
+    if target_env.exists():
+        for raw_line in target_env.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            if k.strip() == key:
+                cleaned = v.strip().strip('"').strip("'")
+                if cleaned:
+                    return cleaned
+    return default
 
 
 def main() -> None:
@@ -18,8 +40,8 @@ def main() -> None:
     parser.add_argument("--base-url", default="http://127.0.0.1:8000", help="API base URL")
     parser.add_argument(
         "--admin-secret",
-        default=os.getenv("ADMIN_SECRET", "dev-admin-secret-change-me"),
-        help="X-Admin-Secret header value",
+        default=resolve_env_value("ADMIN_SECRET", "change-this-admin-secret"),
+        help="X-Admin-Secret header value (auto-loaded from .env if present)",
     )
     parser.add_argument("--tenant-id", default="kopi_nusantara", help="Tenant ID to create")
     args = parser.parse_args()

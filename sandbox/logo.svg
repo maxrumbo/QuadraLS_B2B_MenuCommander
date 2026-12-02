@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="QuadraLS Logo">
+  <!-- Solid charcoal container -->
+  <rect x="0" y="0" width="40" height="40" rx="6" fill="#18181B"/>
+  <!-- 2x2 Quadratic / Least Squares quadrant mark -->
+  <rect x="7"  y="7"  width="11" height="11" rx="1.5" fill="#3F3F46"/>
+  <rect x="22" y="7"  width="11" height="11" rx="1.5" fill="#0F766E"/>
+  <rect x="7"  y="22" width="11" height="11" rx="1.5" fill="#F4F4F5"/>
+  <!-- Bottom-right quadrant split into L-step + residual square -->
+  <rect x="22" y="22" width="11" height="5"  rx="1"   fill="#F4F4F5"/>
+  <rect x="22" y="29" width="5"  height="4"  rx="1"   fill="#52525B"/>
+  <rect x="29" y="29" width="4"  height="4"  rx="1"   fill="#0F766E"/>
+</svg>

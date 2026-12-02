@@ -31,7 +31,8 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-pos_recommender}
       REDIS_URL: redis://redis:6379/0
       ARTIFACT_DIR: /app/artifacts
-      ADMIN_SECRET: ${ADMIN_SECRET:-dev-admin-secret-change-me}
+      ADMIN_SECRET: ${ADMIN_SECRET:-change-this-admin-secret}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
       CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-60}
     ports:
       - "${API_HOST_PORT:-8000}:8000"
@@ -52,6 +53,7 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-pos_recommender}
       REDIS_URL: redis://redis:6379/0
       ARTIFACT_DIR: /app/artifacts
+      AUTO_RETRAIN_INTERVAL_MINUTES: ${AUTO_RETRAIN_INTERVAL_MINUTES:-0}
     volumes:
       - model_artifacts:/app/artifacts
     depends_on:
