@@ -1,12 +1,9 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo_banner_dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo_banner.svg" />
-  <img src="assets/brand/logo_banner.svg" alt="QuadraLS Logo" width="340" />
-</picture>
-
-**Regularized Least Squares recommendation engine & multi-tenant B2B POS Menu API.**
+<h3>
+  <img src="assets/brand/logo.svg" alt="QuadraLS Logo" width="32" align="center" />
+  &nbsp;<strong>QuadraLS</strong> — Regularized Least Squares recommendation engine &amp; multi-tenant B2B POS Menu API.
+</h3>
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-B2B%20API-009688?style=flat-square&logo=fastapi&logoColor=white)
