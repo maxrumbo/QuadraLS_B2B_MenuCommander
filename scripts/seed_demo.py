@@ -11,7 +11,7 @@ from typing import Optional
 import httpx
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-SAMPLE_PATH = PROJECT_ROOT / "dataset" / "sample_pos_cafe.json"
+SAMPLE_PATH = PROJECT_ROOT / "data" / "samples" / "pos_cafe.json"
 DEFAULT_ENV_PATH = PROJECT_ROOT / ".env"
 
 

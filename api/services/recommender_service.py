@@ -27,9 +27,9 @@ from api.schemas import (
     UserProfileIn,
 )
 from api.services.cache import InMemoryCacheBackend, RedisCacheBackend
-from src_code.artifacts import load_model_bundle, save_model_bundle
-from src_code.pos_engine import POSMenuRecommender
-from src_code.schemas import CatalogItem, InteractionRecord, UserEntity
+from quadrals.artifacts import load_model_bundle, save_model_bundle
+from quadrals.pos_engine import POSMenuRecommender
+from quadrals.schemas import CatalogItem, InteractionRecord, UserEntity
 
 
 def _utcnow() -> datetime:

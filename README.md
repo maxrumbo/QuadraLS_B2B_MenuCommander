@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="visualization/logo_banner.svg" alt="QuadraLS Logo" width="360" />
+<img src="assets/brand/logo_banner.svg" alt="QuadraLS Logo" width="360" />
 
 **Regularized Least Squares recommendation engine & multi-tenant B2B POS Menu API.**
 
@@ -15,6 +15,12 @@
 
 ---
 
+## POS Sandbox Preview
+
+![QuadraLS POS Menu Recommender Preview](assets/screenshots/sandbox_preview.png)
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -22,7 +28,7 @@ flowchart LR
     POS["POS / QR-Menu"] -->|"X-API-Key"| API["FastAPI (:8000)"]
     API --> Redis["Redis 7 (Cache & Queue)"]
     API --> PG["PostgreSQL 16 (JSONB)"]
-    API --> Engine["Least Squares Core (ALS, Ridge, EASE)"]
+    API --> Engine["QuadraLS Core (ALS, Ridge, EASE)"]
     Redis --> Worker["Async Worker"]
     Worker --> PG
     Worker --> Artifacts[(".npz Artifacts")]
@@ -34,7 +40,8 @@ flowchart LR
 ## Visual Results
 
 ### Model Benchmark (5-Fold CV on `food_rating`)
-![Model comparison](visualization/model_comparison.png)
+
+![Model comparison](assets/charts/model_comparison.png)
 
 | Model | RMSE ↓ | MAE ↓ | NDCG@5 ↑ | HitRate@5 ↑ |
 | --- | ---: | ---: | ---: | ---: |
@@ -47,7 +54,7 @@ flowchart LR
 
 | Top-5 Recommendations | User-Item Rating Heatmap |
 | :---: | :---: |
-| ![Bar chart](visualization/bar%20chart.png) | ![Heatmap](visualization/heatmap.png) |
+| ![Top-5 Recommendations](assets/charts/top_recommendations.png) | ![User-Item Rating Heatmap](assets/charts/user_item_heatmap.png) |
 
 ---
 
@@ -59,7 +66,7 @@ Copy-Item .env.example .env
 docker compose up --build -d
 
 # 2. Seed demo Indonesian cafe POS data & train model (auto-reads .env)
-python sandbox/seed_demo.py
+python scripts/seed_demo.py
 ```
 
 - **POS Sandbox UI:** `http://127.0.0.1:8000/sandbox`
@@ -83,6 +90,7 @@ curl -X POST "http://127.0.0.1:8000/v1/recommend" \
 <summary><strong>API Endpoints, Local CLI & Project Layout</strong></summary>
 
 ### Endpoints
+
 | Endpoint | Auth | Role |
 | --- | --- | --- |
 | `POST /v1/admin/tenants` | `X-Admin-Secret` | Create tenant & API key |
@@ -93,20 +101,24 @@ curl -X POST "http://127.0.0.1:8000/v1/recommend" \
 | `GET /v1/analytics/summary` | `X-API-Key` | CTR, conversion rate & p95 latency |
 
 ### Local Commands
+
 ```bash
 pip install -r requirements.txt
-python src_code/least_squares_model.py --user-id U1001 --top-n 5
-python src_code/evaluate.py
-python src_code/visualize.py
+python scripts/recommend_cli.py --user-id U1001 --top-n 5
+python scripts/evaluate.py
+python scripts/visualize.py
 pytest -v
 ```
 
 ### Layout
-- `src_code/` — Least Squares core (`models.py`, `pos_engine.py`, `features.py`, `artifacts.py`, `evaluate.py`, `visualize.py`)
-- `api/` — Multi-tenant FastAPI + PostgreSQL (`JSONB`) + Redis worker
-- `alembic/` — PostgreSQL migrations
-- `sandbox/` — Interactive POS UI (`index.html`) & seed script (`seed_demo.py`)
-- `dataset/` — UCI restaurant CSVs + `sample_pos_cafe.json`
+
+- `quadrals/` — Core Least Squares engine (`models.py`, `pos_engine.py`, `features.py`, `artifacts.py`, `schemas.py`, `data_loader.py`, `adapters/`)
+- `api/` — Multi-tenant FastAPI service, PostgreSQL (`JSONB`) models, Redis cache/queue & async worker
+- `alembic/` — PostgreSQL database migrations
+- `web/` — Interactive POS Sandbox web UI (`index.html`)
+- `scripts/` — CLI runners (`seed_demo.py`, `recommend_cli.py`, `evaluate.py`, `visualize.py`)
+- `assets/` — Brand logos (`brand/`), evaluation charts (`charts/`), UI preview (`screenshots/`)
+- `data/` — UCI restaurant benchmark CSVs (`uci/`) & POS demo catalog (`samples/pos_cafe.json`)
 - `tests/` — 22 automated tests (`pytest`)
 
 </details>

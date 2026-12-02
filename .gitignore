@@ -4,7 +4,10 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+Thumbs.db
 .env
 artifacts/
+outputs/
 *.db
+*.log
 tmp_*.csv

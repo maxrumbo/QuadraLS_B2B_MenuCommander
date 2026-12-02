@@ -8,9 +8,9 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from scipy import sparse
 
-from src_code.features import POS_FEATURE_NAMES, build_pos_feature_tensor, compute_single_user_pos_features
-from src_code.models import _solve_ridge, _solve_user_space_ridge, MaskedALSRecommender
-from src_code.schemas import (
+from quadrals.features import POS_FEATURE_NAMES, build_pos_feature_tensor, compute_single_user_pos_features
+from quadrals.models import _solve_ridge, _solve_user_space_ridge, MaskedALSRecommender
+from quadrals.schemas import (
     DEFAULT_EVENT_WEIGHTS,
     VALID_MEAL_SLOTS,
     CatalogItem,

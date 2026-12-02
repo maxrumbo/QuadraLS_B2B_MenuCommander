@@ -6,7 +6,7 @@ from typing import Optional
 
 import numpy as np
 
-from src_code.features import CONTEXT_FEATURE_NAMES
+from quadrals.features import CONTEXT_FEATURE_NAMES
 
 _IDX_INV_DIST = CONTEXT_FEATURE_NAMES.index("inv_log_dist")
 _IDX_CUISINE_JACCARD = CONTEXT_FEATURE_NAMES.index("cuisine_jaccard")

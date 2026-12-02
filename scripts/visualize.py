@@ -18,12 +18,12 @@ import pandas as pd
 import seaborn as sns
 from matplotlib.colors import ListedColormap
 
-from src_code.data_loader import DEFAULT_DATASET_DIR, load_dataset
-from src_code.evaluate import cross_validate_models
-from src_code.features import build_pairwise_context
-from src_code.least_squares_model import fit_recommender, recommend_for_user
+from quadrals.data_loader import DEFAULT_DATASET_DIR, load_dataset
+from quadrals.features import build_pairwise_context
+from scripts.evaluate import cross_validate_models
+from scripts.recommend_cli import fit_recommender, recommend_for_user
 
-VIS_DIR = PROJECT_ROOT / "visualization"
+VIS_DIR = PROJECT_ROOT / "assets" / "charts"
 
 
 def plot_top_recommendations(
@@ -185,20 +185,21 @@ def main() -> None:
         max_distance_km=50.0,
     )
 
-    eval_path = PROJECT_ROOT / "src_code" / "evaluation_results.csv"
+    eval_path = PROJECT_ROOT / "outputs" / "evaluation_results.csv"
     if eval_path.exists():
         eval_df = pd.read_csv(eval_path)
     else:
         eval_df = cross_validate_models(dataset, context_features, n_folds=5, k=5, random_state=42)
+        eval_path.parent.mkdir(parents=True, exist_ok=True)
         eval_df.to_csv(eval_path, index=False)
 
-    plot_top_recommendations(recs, "U1001", VIS_DIR / "bar chart.png")
+    plot_top_recommendations(recs, "U1001", VIS_DIR / "top_recommendations.png")
     plot_user_item_heatmap(
         dataset.rating_matrix,
         dataset.observed_mask,
         dataset.user_ids,
         dataset.place_ids,
-        VIS_DIR / "heatmap.png",
+        VIS_DIR / "user_item_heatmap.png",
     )
     plot_model_comparison(eval_df, VIS_DIR / "model_comparison.png")
     print(f"[SUCCESS] Visualisasi berhasil dibuat di: {VIS_DIR}")

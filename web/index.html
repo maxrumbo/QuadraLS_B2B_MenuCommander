@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuadraLS — POS Menu Recommender Console</title>
+  <title>QuadraLS — POS Menu Recommender</title>
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <style>
     :root {
@@ -18,6 +18,7 @@
       --ink: #18181b;
       --ink-hover: #27272a;
       --accent: #0f766e;
+      --accent-hover: #115e59;
       --accent-soft: #f0fdfa;
       --accent-border: #99f6e4;
       --ok-bg: #f0fdf4;
@@ -44,15 +45,15 @@
       font-size: 14px;
     }
 
-    /* Header */
+    /* Full-Width Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 12px 24px;
+      width: 100%;
     }
     .header-inner {
-      max-width: 1220px;
-      margin: 0 auto;
+      width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -65,53 +66,56 @@
       align-items: baseline;
       gap: 8px;
       margin: 0;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
     .brand-title .accent { color: var(--accent); }
     .brand-sub {
       margin: 1px 0 0;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
-      font-family: var(--mono);
     }
     .header-links { display: flex; gap: 8px; align-items: center; }
 
-    /* Container */
-    .wrapper { max-width: 1220px; margin: 20px auto 44px; padding: 0 20px; }
+    /* Full-Width Main Container */
+    .wrapper {
+      width: 100%;
+      margin: 0;
+      padding: 18px 24px 36px;
+    }
 
-    /* 4-Stage Pipeline Bar */
+    /* 4-Step Pipeline Bar */
     .pipeline {
       display: grid;
-      grid-template-columns: 1fr 20px 1fr 20px 1fr 20px 1fr;
+      grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr;
       align-items: stretch;
       gap: 6px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .pipe-arrow {
       display: grid;
       place-items: center;
       color: var(--subtle);
-      font-family: var(--mono);
       font-weight: 700;
+      font-size: 15px;
       user-select: none;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .pipeline { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .pipe-arrow { display: none; }
     }
-    @media (max-width: 540px) { .pipeline { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .pipeline { grid-template-columns: 1fr; } }
 
     .stage {
       background: var(--surface);
       border: 1px solid var(--border);
       border-top: 3px solid var(--border);
       border-radius: var(--radius);
-      padding: 10px 12px;
+      padding: 11px 14px;
     }
     .stage.active { border-top-color: var(--ink); }
-    .stage.done { border-top-color: var(--accent); background: var(--surface); }
+    .stage.done { border-top-color: var(--accent); }
     .stage-top {
       display: flex;
       justify-content: space-between;
@@ -120,16 +124,16 @@
       margin-bottom: 4px;
     }
     .stage-code {
-      font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.04em;
       color: var(--muted);
+      text-transform: uppercase;
     }
     .stage-state {
-      font-family: var(--mono);
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -138,19 +142,13 @@
     }
     .stage.active .stage-state { background: var(--ink); color: #ffffff; border-color: var(--ink); }
     .stage.done .stage-state { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-    .stage-name { font-weight: 700; font-size: 13px; color: var(--text); }
-    .stage-ep {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--subtle);
-      margin-top: 2px;
-    }
+    .stage-name { font-weight: 700; font-size: 13.5px; color: var(--text); }
     .stage-meta {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
-      margin-top: 5px;
+      margin-top: 6px;
       border-top: 1px solid var(--border-soft);
-      padding-top: 5px;
+      padding-top: 6px;
     }
 
     /* Panels */
@@ -158,7 +156,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 16px 18px;
       margin-bottom: 16px;
     }
     .panel-head {
@@ -171,50 +169,47 @@
       border-bottom: 1px solid var(--border-soft);
       flex-wrap: wrap;
     }
-    .panel-title { margin: 0; font-size: 14px; font-weight: 700; }
-    .panel-desc { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .panel-title { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .panel-desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
 
     .workspace {
       display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
+      grid-template-columns: 1.3fr 0.7fr;
       gap: 16px;
       align-items: start;
     }
-    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
 
     /* Controls */
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .grow { flex: 1; min-width: 220px; }
+    .grow { flex: 1; min-width: 240px; }
     label {
       display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
     }
     input, select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 8px 11px;
       border: 1px solid var(--border);
       border-radius: 4px;
       background: var(--surface);
       color: var(--text);
-      font-size: 13px;
+      font-size: 13.5px;
       font-family: var(--sans);
       outline: none;
     }
-    input.mono { font-family: var(--mono); }
     input:focus, select:focus { border-color: var(--ink); }
 
     button {
       cursor: pointer;
       border: 1px solid var(--ink);
       border-radius: 4px;
-      padding: 8px 13px;
+      padding: 8px 14px;
       font-family: var(--sans);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       background: var(--ink);
       color: #ffffff;
@@ -222,18 +217,17 @@
     }
     button:hover { background: var(--ink-hover); }
     button.accent { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-    button.accent:hover { background: #115e59; border-color: #115e59; }
+    button.accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     button.secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
     button.secondary:hover { background: var(--bg); }
     button.sm { padding: 5px 10px; font-size: 12px; }
 
-    /* Tags (solid, flat, rectangular) */
+    /* Flat Rectangular Tags */
     .tag {
       display: inline-block;
-      font-family: var(--mono);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -243,12 +237,12 @@
     .tag.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
     .tag.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
 
-    /* Scenario Strip */
-    .scenarios { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    /* Quick Simulation Strip */
+    .scenarios { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .scenario-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .scenario-btn {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      padding: 5px 10px;
+      font-size: 12px;
+      padding: 6px 11px;
       background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
@@ -262,16 +256,16 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    @media (max-width: 600px) { .ctx-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .ctx-grid { grid-template-columns: 1fr; } }
 
-    /* Status Banners */
+    /* Banners */
     .banner {
       margin-top: 10px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 4px;
       background: var(--surface-alt);
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--text);
       display: flex;
       justify-content: space-between;
@@ -286,13 +280,13 @@
     /* Menu Catalog Grid */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
     }
     .menu-item {
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 10px;
+      padding: 11px 12px;
       background: var(--surface);
       cursor: pointer;
       position: relative;
@@ -301,7 +295,7 @@
     .menu-item.selected {
       border-color: var(--accent);
       border-width: 2px;
-      padding: 9px;
+      padding: 10px 11px;
       background: var(--accent-soft);
     }
     .menu-item.soldout {
@@ -309,20 +303,29 @@
       cursor: not-allowed;
       background: var(--surface-alt);
     }
-    .menu-id { font-family: var(--mono); font-size: 10.5px; color: var(--subtle); }
-    .menu-name { font-weight: 600; font-size: 13px; margin: 2px 0; }
-    .menu-price { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); }
-    .menu-cat { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .menu-name { font-weight: 600; font-size: 13.5px; margin: 0 0 4px; padding-right: 46px; }
+    .menu-price { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .menu-cat { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
     .in-cart-flag {
       position: absolute;
-      top: 7px;
-      right: 7px;
-      font-family: var(--mono);
-      font-size: 10px;
+      top: 8px;
+      right: 8px;
+      font-size: 10.5px;
       font-weight: 700;
       background: var(--accent);
       color: #ffffff;
-      padding: 1px 5px;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .soldout-flag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--border);
+      color: var(--muted);
+      padding: 2px 6px;
       border-radius: 3px;
     }
 
@@ -330,59 +333,64 @@
     .rec-row {
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 11px 12px;
-      margin-bottom: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
       background: var(--surface);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
-    .rec-row:first-child { border-left: 3px solid var(--accent); }
-    .rec-name { font-weight: 700; font-size: 13.5px; }
-    .rec-metrics {
-      font-family: var(--mono);
-      font-size: 11.5px;
+    .rec-row:first-child { border-left: 4px solid var(--accent); }
+    .rec-name { font-weight: 700; font-size: 14px; }
+    .rec-meta {
+      font-size: 12px;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
     .rec-reason {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--accent);
       margin-top: 4px;
       font-weight: 500;
     }
 
-    /* Telemetry KPI Grid */
+    /* KPI Summary Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
+    @media (max-width: 540px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi {
       border: 1px solid var(--border-soft);
       border-radius: 4px;
       background: var(--surface-alt);
-      padding: 10px 8px;
+      padding: 12px 8px;
       text-align: center;
     }
-    .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); }
-    .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi-val { font-size: 18px; font-weight: 700; color: var(--text); }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 
-    /* Payload Inspector */
-    details.inspector {
+    /* Optional Technical Details */
+    details.tech-drawer {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 10px 14px;
+      padding: 10px 16px;
     }
-    details.inspector summary {
+    details.tech-drawer summary {
       cursor: pointer;
-      font-family: var(--mono);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--muted);
+    }
+    .tech-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
     pre {
       background: #18181b;
@@ -394,14 +402,13 @@
       overflow-x: auto;
       margin: 10px 0 0;
     }
-    code { font-family: var(--mono); font-size: 12px; }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
       <div class="brand">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
           <rect x="0" y="0" width="40" height="40" rx="6" fill="#18181B"/>
           <rect x="7" y="7" width="11" height="11" rx="1.5" fill="#3F3F46"/>
           <rect x="22" y="7" width="11" height="11" rx="1.5" fill="#0F766E"/>
@@ -411,175 +418,171 @@
           <rect x="29" y="29" width="4" height="4" rx="1" fill="#0F766E"/>
         </svg>
         <div>
-          <h1 class="brand-title">Quadra<span class="accent">LS</span> <span class="tag">v1.0</span></h1>
-          <p class="brand-sub">B2B POS Menu Recommender · Regularized Least Squares Engine</p>
+          <h1 class="brand-title">Quadra<span class="accent">LS</span></h1>
+          <p class="brand-sub">Sistem Rekomendasi Menu &amp; Tambahan Pesanan Kasir</p>
         </div>
       </div>
       <div class="header-links">
-        <a href="/docs" target="_blank" style="text-decoration:none;"><button class="secondary sm">OpenAPI /docs</button></a>
-        <a href="/metrics" target="_blank" style="text-decoration:none;"><button class="secondary sm">GET /metrics</button></a>
-        <a href="/health" target="_blank" style="text-decoration:none;"><button class="secondary sm">GET /health</button></a>
+        <span id="connStatusTag" class="tag">Belum Terhubung</span>
+        <a href="/docs" target="_blank" style="text-decoration:none;"><button class="secondary sm">Dokumentasi API</button></a>
       </div>
     </div>
   </header>
 
   <div class="wrapper">
-    <!-- 4-Stage Pipeline Indicator -->
-    <section class="pipeline" aria-label="Pipeline Execution Stages">
+    <!-- Alur 4 Langkah Sederhana -->
+    <section class="pipeline" aria-label="Alur Kerja Rekomendasi">
       <div id="stage1" class="stage active">
         <div class="stage-top">
-          <span class="stage-code">STAGE 01</span>
-          <span id="stage1Badge" class="stage-state">WAITING</span>
+          <span class="stage-code">Langkah 1</span>
+          <span id="stage1Badge" class="stage-state">Menunggu</span>
         </div>
-        <div class="stage-name">Auth & Sync Catalog</div>
-        <div class="stage-ep">GET /v1/items</div>
-        <div id="stage1Meta" class="stage-meta">Authenticate tenant X-API-Key</div>
+        <div class="stage-name">Hubungkan Outlet</div>
+        <div id="stage1Meta" class="stage-meta">Masukkan kunci akses untuk memuat daftar menu</div>
       </div>
 
-      <div class="pipe-arrow">-&gt;</div>
+      <div class="pipe-arrow">&rarr;</div>
 
       <div id="stage2" class="stage">
         <div class="stage-top">
-          <span class="stage-code">STAGE 02</span>
-          <span id="stage2Badge" class="stage-state">IDLE</span>
+          <span class="stage-code">Langkah 2</span>
+          <span id="stage2Badge" class="stage-state">Siap</span>
         </div>
-        <div class="stage-name">Fit Least Squares</div>
-        <div class="stage-ep">POST /v1/model/train</div>
-        <div id="stage2Meta" class="stage-meta">ALS + Ridge + EASE^R bundle</div>
+        <div class="stage-name">Pelajari Pola Pesanan</div>
+        <div id="stage2Meta" class="stage-meta">Sistem menganalisis menu yang sering dibeli bersama</div>
       </div>
 
-      <div class="pipe-arrow">-&gt;</div>
+      <div class="pipe-arrow">&rarr;</div>
 
       <div id="stage3" class="stage">
         <div class="stage-top">
-          <span class="stage-code">STAGE 03</span>
-          <span id="stage3Badge" class="stage-state">IDLE</span>
+          <span class="stage-code">Langkah 3</span>
+          <span id="stage3Badge" class="stage-state">Siap</span>
         </div>
-        <div class="stage-name">Serve POS Inference</div>
-        <div class="stage-ep">POST /v1/recommend</div>
-        <div id="stage3Meta" class="stage-meta">Auto-triggers on cart update</div>
+        <div class="stage-name">Pilih Menu Pesanan</div>
+        <div id="stage3Meta" class="stage-meta">Klik menu di kasir untuk melihat saran tambahan</div>
       </div>
 
-      <div class="pipe-arrow">-&gt;</div>
+      <div class="pipe-arrow">&rarr;</div>
 
       <div id="stage4" class="stage">
         <div class="stage-top">
-          <span class="stage-code">STAGE 04</span>
-          <span id="stage4Badge" class="stage-state">IDLE</span>
+          <span class="stage-code">Langkah 4</span>
+          <span id="stage4Badge" class="stage-state">Siap</span>
         </div>
-        <div class="stage-name">Feedback & Retrain</div>
-        <div class="stage-ep">POST /v1/feedback</div>
-        <div id="stage4Meta" class="stage-meta">Syncs accepted orders to DB</div>
+        <div class="stage-name">Catat &amp; Tingkatkan</div>
+        <div id="stage4Meta" class="stage-meta">Tambahan pesanan otomatis memperkaya saran berikutnya</div>
       </div>
     </section>
 
-    <!-- Stage 01 & 02 Bar -->
+    <!-- Langkah 1 & 2: Koneksi & Pembaruan Pola -->
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h2 class="panel-title">01 / 02 · Tenant Connection & Model Training</h2>
-          <p class="panel-desc">Provide tenant <code>X-API-Key</code> generated by <code>python sandbox/seed_demo.py</code> (stored locally in browser).</p>
+          <h2 class="panel-title">Langkah 1 &amp; 2 · Koneksi Outlet &amp; Pembaruan Rekomendasi</h2>
+          <p class="panel-desc">Masukkan Kunci Akses Outlet Anda untuk mulai mencoba. Kunci akan tersimpan otomatis di browser ini.</p>
         </div>
         <div id="activeRunTag"></div>
       </div>
 
       <div class="row">
         <div class="grow">
-          <input id="apiKey" class="mono" type="password" placeholder="pos_live_..." />
+          <input id="apiKey" type="password" placeholder="Masukkan Kunci Akses Outlet..." />
         </div>
-        <button onclick="connectTenant()">01 Load Catalog</button>
-        <button class="secondary" onclick="retrainModel()">02 Retrain Model</button>
+        <button onclick="connectTenant()">Muat Daftar Menu</button>
+        <button class="secondary" onclick="retrainModel()">Perbarui Pola Rekomendasi</button>
       </div>
 
       <div id="statusBanner" class="banner">
-        <span>Not connected. Run <code>python sandbox/seed_demo.py</code> to obtain a demo tenant API key.</span>
+        <span>Belum terhubung. Masukkan Kunci Akses Outlet lalu klik <strong>Muat Daftar Menu</strong>.</span>
       </div>
     </section>
 
-    <!-- Stage 03 & 04 Split Workspace -->
+    <!-- Langkah 3 & 4: Layar Kasir + Saran + Ringkasan -->
     <div class="workspace">
-      <!-- Left: POS Order Simulator -->
+      <!-- Kiri: Layar Kasir -->
       <section class="panel">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">03 · POS Order Context & Menu Grid</h2>
-            <p class="panel-desc">Click menu items to toggle cart state; inference executes automatically.</p>
+            <h2 class="panel-title">Langkah 3 · Layar Kasir &amp; Daftar Menu</h2>
+            <p class="panel-desc">Klik menu yang dipesan pelanggan. Saran menu tambahan akan langsung muncul otomatis.</p>
           </div>
-          <button class="secondary sm" onclick="clearCart()">Clear Cart</button>
+          <button class="secondary sm" onclick="clearCart()">Hapus Semua</button>
         </div>
 
         <div class="scenarios">
-          <button class="scenario-btn" onclick="applyPreset('walkin_morning')">[PRESET] Walk-in Coffee (Morning)</button>
-          <button class="scenario-btn" onclick="applyPreset('member_lunch')">[PRESET] Member C002 (Lunch)</button>
-          <button class="scenario-btn" onclick="applyPreset('guest_budget')">[PRESET] Cold-Start Budget &lt;= 35k</button>
+          <span class="scenario-label">Coba cepat:</span>
+          <button class="scenario-btn" onclick="applyPreset('walkin_morning')">Pelanggan Kopi Pagi</button>
+          <button class="scenario-btn" onclick="applyPreset('member_lunch')">Member Makan Siang</button>
+          <button class="scenario-btn" onclick="applyPreset('guest_budget')">Budget Maks Rp 35.000</button>
         </div>
 
         <div class="ctx-grid">
           <div>
-            <label for="userId">Customer ID</label>
+            <label for="userId">Tipe Pelanggan</label>
             <select id="userId" onchange="onContextChange()">
-              <option value="">Walk-in (Anonymous)</option>
-              <option value="C001">C001 (Coffee / Pastry)</option>
-              <option value="C002">C002 (Main / Spicy)</option>
-              <option value="C003">C003 (Hot / Snack)</option>
-              <option value="C004">C004 (Main / Dessert)</option>
-              <option value="C005">C005 (Non-Coffee / Snack)</option>
+              <option value="">Pelanggan Baru / Umum</option>
+              <option value="C001">Member C001 (Suka Kopi &amp; Pastry)</option>
+              <option value="C002">Member C002 (Suka Makanan Pedas)</option>
+              <option value="C003">Member C003 (Suka Kopi Panas &amp; Camilan)</option>
+              <option value="C004">Member C004 (Suka Makanan Utama &amp; Dessert)</option>
+              <option value="C005">Member C005 (Suka Minuman Non-Kopi)</option>
             </select>
           </div>
           <div>
-            <label for="mealSlot">Meal Slot</label>
+            <label for="mealSlot">Waktu Makan</label>
             <select id="mealSlot" onchange="onContextChange()">
-              <option value="morning">morning</option>
-              <option value="lunch">lunch</option>
-              <option value="afternoon">afternoon</option>
-              <option value="dinner">dinner</option>
+              <option value="morning">Pagi</option>
+              <option value="lunch">Siang</option>
+              <option value="afternoon">Sore</option>
+              <option value="dinner">Malam</option>
             </select>
           </div>
           <div>
-            <label for="priceMax">Max Price (IDR)</label>
-            <input id="priceMax" class="mono" type="number" placeholder="No limit" onchange="onContextChange()" />
+            <label for="priceMax">Batas Harga (Rp)</label>
+            <input id="priceMax" type="number" placeholder="Tanpa batas" onchange="onContextChange()" />
           </div>
         </div>
 
         <div id="cartBanner" class="banner" style="margin-top: 0; margin-bottom: 12px;">
-          <span><strong>Active Cart (0):</strong> Empty</span>
+          <span><strong>Pesanan Saat Ini (0):</strong> Belum ada menu dipilih</span>
         </div>
 
         <div id="catalogGrid" class="menu-grid">
-          <p class="panel-desc">Load tenant catalog in Stage 01 to inspect menu items.</p>
+          <p class="panel-desc">Klik <strong>Muat Daftar Menu</strong> di atas untuk menampilkan pilihan menu.</p>
         </div>
       </section>
 
-      <!-- Right: Ranked Output + Closed Loop Telemetry -->
+      <!-- Kanan: Saran Tambahan & Ringkasan Kinerja -->
       <div>
         <section class="panel">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">Ranked POS Recommendations</h2>
-              <p class="panel-desc">Accept an add-on to test closed-loop feedback ingestion.</p>
+              <h2 class="panel-title">Saran Menu Tambahan</h2>
+              <p class="panel-desc">Menu yang paling pas ditawarkan kasir untuk melengkapi pesanan.</p>
             </div>
             <div id="recMeta" class="row"></div>
           </div>
 
           <div id="recList">
-            <p class="panel-desc">Select an item in the menu grid or trigger a preset scenario.</p>
+            <p class="panel-desc">Pilih menu di layar kasir sebelah kiri atau klik salah satu tombol coba cepat.</p>
           </div>
         </section>
 
         <section class="panel">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">04 · Tenant Telemetry & Feedback Loop</h2>
-              <p class="panel-desc">Live metrics from <code>GET /v1/analytics/summary</code>.</p>
+              <h2 class="panel-title">Langkah 4 · Ringkasan Kinerja Saran</h2>
+              <p class="panel-desc">Pantau seberapa sering saran menu diterima pelanggan.</p>
             </div>
-            <button class="secondary sm" onclick="loadAnalytics()">Refresh</button>
+            <button class="secondary sm" onclick="loadAnalytics()">Muat Ulang</button>
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-val" id="kpiReq">0</div><div class="kpi-lbl">Requests</div></div>
-            <div class="kpi"><div class="kpi-val" id="kpiCtr">0%</div><div class="kpi-lbl">CTR</div></div>
-            <div class="kpi"><div class="kpi-val" id="kpiConv">0%</div><div class="kpi-lbl">Order Conv</div></div>
-            <div class="kpi"><div class="kpi-val" id="kpiLat">0 ms</div><div class="kpi-lbl">p95 Latency</div></div>
+            <div class="kpi"><div class="kpi-val" id="kpiReq">0</div><div class="kpi-lbl">Total Saran</div></div>
+            <div class="kpi"><div class="kpi-val" id="kpiCtr">0%</div><div class="kpi-lbl">Tingkat Minat</div></div>
+            <div class="kpi"><div class="kpi-val" id="kpiConv">0%</div><div class="kpi-lbl">Jadi Pesanan</div></div>
+            <div class="kpi"><div class="kpi-val" id="kpiLat">0 ms</div><div class="kpi-lbl">Kecepatan</div></div>
           </div>
 
           <div id="loopBanner" class="banner warn" style="display: none;"></div>
@@ -587,10 +590,15 @@
       </div>
     </div>
 
-    <!-- Collapsible Payload Inspector -->
-    <details class="inspector">
-      <summary>PAYLOAD INSPECTOR · Last HTTP Request &amp; Response JSON</summary>
-      <pre id="jsonInspector">{ "status": "idle" }</pre>
+    <!-- Detail Teknis Tersembunyi Untuk Tim IT -->
+    <details class="tech-drawer">
+      <summary>Detail Teknis (Khusus Tim IT)</summary>
+      <div class="tech-links">
+        <a href="/docs" target="_blank" style="text-decoration:none;"><button class="secondary sm">OpenAPI /docs</button></a>
+        <a href="/health" target="_blank" style="text-decoration:none;"><button class="secondary sm">Status Layanan (/health)</button></a>
+        <a href="/metrics" target="_blank" style="text-decoration:none;"><button class="secondary sm">Metrik Server (/metrics)</button></a>
+      </div>
+      <pre id="jsonInspector">{ "status": "belum ada aktivitas" }</pre>
     </details>
   </div>
 
@@ -600,6 +608,56 @@
     const cart = new Set();
     let lastRecId = null;
     let pendingSynced = 0;
+
+    const CATEGORY_LABELS = {
+      coffee: "Kopi",
+      non_coffee: "Non-Kopi",
+      beverage: "Minuman",
+      pastry: "Pastry",
+      snack: "Camilan",
+      main_course: "Makanan Utama",
+      dessert: "Dessert",
+    };
+
+    const MODE_LABELS = {
+      basket_pairing: "Cocok dengan Pesanan",
+      personalized_hybrid: "Sesuai Selera Member",
+      cold_start_contextual: "Saran Populer & Filter",
+      cold_start_fallback: "Saran Awal",
+      empty_catalog: "Menu Kosong",
+    };
+
+    const SLOT_LABELS = {
+      morning: "pagi",
+      lunch: "siang",
+      afternoon: "sore",
+      dinner: "malam",
+    };
+
+    function formatCategory(cat) {
+      return CATEGORY_LABELS[cat] || cat.replace(/_/g, " ");
+    }
+
+    function translateReason(text) {
+      if (text.startsWith("Frequently ordered with ")) {
+        return "Sering dipesan bersama " + text.slice("Frequently ordered with ".length);
+      }
+      if (text.startsWith("Popular during ")) {
+        const slot = text.slice("Popular during ".length).trim();
+        return "Favorit di waktu " + (SLOT_LABELS[slot] || slot);
+      }
+      if (text.startsWith("Matches preferred category: ")) {
+        const cats = text.slice("Matches preferred category: ".length).split(",").map(s => formatCategory(s.trim()));
+        return "Sesuai kategori favorit: " + cats.join(", ");
+      }
+      if (text.startsWith("Matches tag: ")) {
+        return "Sesuai preferensi rasa: " + text.slice("Matches tag: ".length).replace(/_/g, " ");
+      }
+      if (text === "Within customer budget") return "Sesuai batas harga pelanggan";
+      if (text === "Popular customer favorite") return "Menu favorit pelanggan";
+      if (text.includes("Least Squares")) return "Cocok dengan profil pesanan";
+      return text;
+    }
 
     function formatIDR(val) {
       return val == null ? "-" : "Rp " + Number(val).toLocaleString("id-ID");
@@ -637,14 +695,14 @@
     function renderCart() {
       const bar = document.getElementById("cartBanner");
       if (cart.size === 0) {
-        bar.innerHTML = "<span><strong>Active Cart (0):</strong> Select items below to test basket cross-sell</span>";
+        bar.innerHTML = "<span><strong>Pesanan Saat Ini (0):</strong> Klik menu di bawah untuk mulai memilih</span>";
         return;
       }
       const tags = Array.from(cart).map(id => {
         const it = catalog.find(x => x.item_id === id);
-        return `<span class="tag accent">${id} ${it ? it.name : ""}</span>`;
+        return `<span class="tag accent">${it ? it.name : id}</span>`;
       });
-      bar.innerHTML = `<div class="row"><strong>Active Cart (${cart.size}):</strong> ${tags.join("")}</div>`;
+      bar.innerHTML = `<div class="row"><strong>Pesanan Saat Ini (${cart.size}):</strong> ${tags.join("")}</div>`;
     }
 
     function renderCatalog() {
@@ -652,14 +710,15 @@
       grid.innerHTML = "";
       catalog.forEach(item => {
         const selected = cart.has(item.item_id);
+        const cats = (item.categories || []).map(formatCategory).join(", ");
         const div = document.createElement("div");
         div.className = "menu-item" + (selected ? " selected" : "") + (!item.available ? " soldout" : "");
         div.innerHTML = `
-          ${selected ? '<span class="in-cart-flag">CART</span>' : ""}
-          <div class="menu-id">${item.item_id}${!item.available ? " · SOLD OUT" : ""}</div>
+          ${selected ? '<span class="in-cart-flag">Dipilih</span>' : ""}
+          ${!item.available ? '<span class="soldout-flag">Habis</span>' : ""}
           <div class="menu-name">${item.name}</div>
           <div class="menu-price">${formatIDR(item.price)}</div>
-          <div class="menu-cat">${(item.categories || []).join(", ")}</div>
+          <div class="menu-cat">${cats}</div>
         `;
         if (item.available) {
           div.onclick = () => {
@@ -677,49 +736,54 @@
     async function connectTenant() {
       const key = document.getElementById("apiKey").value.trim();
       if (!key) {
-        setBanner("Provide an X-API-Key first.", "warn");
+        setBanner("Masukkan Kunci Akses Outlet terlebih dahulu.", "warn");
         return;
       }
       localStorage.setItem(STORAGE_KEY, key);
-      setBanner("Fetching tenant catalog via GET /v1/items...");
+      setBanner("Menghubungkan outlet dan memuat daftar menu...");
 
       const res = await fetch("/v1/items", { headers: getHeaders() });
       if (!res.ok) {
-        setBanner(`Authentication failed (HTTP ${res.status}). Check X-API-Key.`, "err");
+        setBanner("Kunci akses tidak cocok. Silakan periksa kembali kunci akses Anda.", "err");
         return;
       }
       catalog = await res.json();
       renderCatalog();
-      setStage(1, "done", "DONE", `${catalog.length} catalog items loaded`);
-      setStage(2, "active", "READY", "Checking active model run");
-      setStage(3, "active", "ACTIVE", "Ready for POS inference");
-      setBanner(`Connected. Loaded ${catalog.length} POS menu items.`, "ok");
+
+      const tag = document.getElementById("connStatusTag");
+      tag.className = "tag ok";
+      tag.textContent = "Terhubung";
+
+      setStage(1, "done", "Selesai", `${catalog.length} menu berhasil dimuat`);
+      setStage(2, "active", "Aktif", "Pola pesanan siap digunakan");
+      setStage(3, "active", "Aktif", "Silakan klik menu di layar kasir");
+      setBanner(`Outlet terhubung. ${catalog.length} menu siap digunakan.`, "ok");
 
       await loadAnalytics();
       await fetchRecommendations();
     }
 
     async function retrainModel() {
-      setBanner("Training Least Squares bundle via POST /v1/model/train...");
+      setBanner("Sedang memperbarui pola rekomendasi dari riwayat pesanan terbaru...");
       const res = await fetch("/v1/model/train", { method: "POST", headers: getHeaders() });
       const data = await res.json();
       inspectJSON("POST /v1/model/train", {}, data);
       if (!res.ok) {
-        setBanner("Training failed: " + (data.detail || res.status), "err");
+        setBanner("Gagal memperbarui pola rekomendasi: " + (data.detail || "terjadi kesalahan"), "err");
         return;
       }
       pendingSynced = 0;
       document.getElementById("loopBanner").style.display = "none";
-      setStage(2, "done", "DONE", `${data.run_id} (${data.metrics.n_interactions} events)`);
-      document.getElementById("activeRunTag").innerHTML = `<span class="tag ok">ACTIVE RUN: ${data.run_id}</span>`;
-      setBanner(`Model retrained (${data.run_id}, ${data.metrics.n_interactions} interactions). Cache invalidated.`, "ok");
+      setStage(2, "done", "Diperbarui", `Belajar dari ${data.metrics.n_interactions} riwayat pesanan`);
+      document.getElementById("activeRunTag").innerHTML = `<span class="tag ok">Pola Terbaru Aktif</span>`;
+      setBanner(`Pola rekomendasi diperbarui dari ${data.metrics.n_interactions} riwayat pesanan.`, "ok");
       await loadAnalytics();
       await fetchRecommendations();
     }
 
     function applyPreset(name) {
       if (!catalog.length) {
-        setBanner("Load tenant catalog in Stage 01 before running presets.", "warn");
+        setBanner("Klik Muat Daftar Menu terlebih dahulu sebelum mencoba contoh pesanan.", "warn");
         return;
       }
       cart.clear();
@@ -777,44 +841,47 @@
       const data = await res.json();
       inspectJSON("POST /v1/recommend", payload, data);
       if (!res.ok) {
-        setBanner("Recommendation error: " + (data.detail || res.status), "err");
+        setBanner("Gagal mengambil saran menu: " + (data.detail || "terjadi kesalahan"), "err");
         return;
       }
 
       lastRecId = data.recommendation_id;
-      setStage(3, "done", "SERVED", `${data.recommendations.length} items · ${data.latency_ms} ms`);
+      setStage(3, "done", "Tampil", `${data.recommendations.length} saran menu ditampilkan`);
       if (data.model_run_id) {
-        setStage(2, "done", "LOADED", `Run ${data.model_run_id}`);
-        document.getElementById("activeRunTag").innerHTML = `<span class="tag ok">ACTIVE RUN: ${data.model_run_id}</span>`;
+        setStage(2, "done", "Aktif", "Pola rekomendasi aktif");
+        document.getElementById("activeRunTag").innerHTML = `<span class="tag ok">Pola Rekomendasi Aktif</span>`;
       }
 
+      const modeText = MODE_LABELS[data.model_mode] || "Saran Menu";
       document.getElementById("recMeta").innerHTML = `
-        <span class="tag accent">${data.model_mode}</span>
+        <span class="tag accent">${modeText}</span>
         <span class="tag">${data.latency_ms} ms</span>
-        ${data.cached ? '<span class="tag warn">REDIS HIT</span>' : '<span class="tag">LIVE</span>'}
       `;
 
       const list = document.getElementById("recList");
       list.innerHTML = "";
       if (!data.recommendations.length) {
-        list.innerHTML = '<p class="panel-desc">No items match current filter constraints.</p>';
+        list.innerHTML = '<p class="panel-desc">Tidak ada menu yang sesuai dengan batas harga atau filter saat ini.</p>';
         return;
       }
 
       sendFeedback(data.recommendations[0].item_id, "impression", false);
 
       data.recommendations.forEach(item => {
+        const matchPct = Math.round(Math.min(100, Math.max(0, (item.predicted_rating / 2.0) * 100)));
+        const cats = (item.categories || []).map(formatCategory).join(", ");
+        const reasons = (item.reasons || []).map(translateReason).join(" · ");
         const row = document.createElement("div");
         row.className = "rec-row";
         row.innerHTML = `
           <div>
-            <div class="rec-name">#${item.rank} ${item.name} <span class="tag">${item.item_id}</span> <span class="tag">${formatIDR(item.price)}</span></div>
-            <div class="rec-metrics">rank_score=${item.rank_score} | pred_rating=${item.predicted_rating} | cat=${(item.categories || []).join(",")}</div>
-            <div class="rec-reason">Reason: ${item.reasons.join(" ; ")}</div>
+            <div class="rec-name">#${item.rank} ${item.name} <span class="tag">${formatIDR(item.price)}</span></div>
+            <div class="rec-meta">${cats} · Tingkat kecocokan ${matchPct}%</div>
+            <div class="rec-reason">${reasons}</div>
           </div>
           <div class="row">
-            <button class="secondary sm" onclick="sendFeedback('${item.item_id}', 'click', true)">Log Click</button>
-            <button class="accent sm" onclick="acceptOrder('${item.item_id}')">+ Add Order</button>
+            <button class="secondary sm" onclick="sendFeedback('${item.item_id}', 'click', true)">Catat Minat</button>
+            <button class="accent sm" onclick="acceptOrder('${item.item_id}')">+ Tambah ke Pesanan</button>
           </div>
         `;
         list.appendChild(row);
@@ -838,14 +905,15 @@
       const data = await res.json();
       if (interactive) {
         inspectJSON("POST /v1/feedback", body, data);
-        setStage(4, "done", "LOGGED", `Action '${action}' synced (+${data.synced_interactions})`);
+        const label = action === "order" ? "Tambahan pesanan" : "Minat pelanggan";
+        setStage(4, "done", "Tercatat", `${label} berhasil disimpan`);
         if (data.synced_interactions > 0) {
           pendingSynced += data.synced_interactions;
           const loopBox = document.getElementById("loopBanner");
           loopBox.style.display = "flex";
           loopBox.innerHTML = `
-            <span><strong>+${pendingSynced} new interaction(s)</strong> synced to PostgreSQL. Model ready for retrain.</span>
-            <button class="sm" onclick="retrainModel()">Run Stage 02 Retrain</button>
+            <span>Ada <strong>+${pendingSynced} catatan pesanan baru</strong>. Perbarui pola agar saran berikutnya makin tepat.</span>
+            <button class="sm" onclick="retrainModel()">Perbarui Sekarang</button>
           `;
         }
         await loadAnalytics();
@@ -870,7 +938,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("gramrank_sandbox_api_key");
       if (saved) {
         document.getElementById("apiKey").value = saved;
         connectTenant();

@@ -6,8 +6,8 @@ from typing import Optional, Sequence, Tuple
 
 import numpy as np
 
-from src_code.data_loader import RestaurantDataset
-from src_code.schemas import CatalogItem, UserEntity
+from quadrals.data_loader import RestaurantDataset
+from quadrals.schemas import CatalogItem, UserEntity
 
 EARTH_RADIUS_KM = 6371.0
 PRICE_LEVEL = {"low": 0.0, "medium": 1.0, "high": 2.0}

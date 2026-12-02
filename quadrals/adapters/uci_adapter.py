@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from src_code.data_loader import DEFAULT_DATASET_DIR, load_dataset
-from src_code.features import PRICE_LEVEL
-from src_code.schemas import CatalogItem, InteractionRecord, UserEntity
+from quadrals.data_loader import DEFAULT_DATASET_DIR, load_dataset
+from quadrals.features import PRICE_LEVEL
+from quadrals.schemas import CatalogItem, InteractionRecord, UserEntity
 
 
 def load_uci_as_generic(

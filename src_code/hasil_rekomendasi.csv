@@ -1,6 +1,0 @@
-Ranking,User_ID,Place_ID,Restaurant_Name,City,Cuisine,Price,Distance_KM,Cuisine_Match,Payment_Match,Budget_Match,Prediksi_Rating,Skor_Rekomendasi
-1,U1001,135052,La Cantina Restaurante,San Luis Potosi,"Bar, Bar_Pub_Brewery",high,1.23,False,True,False,1.2473,3.8486
-2,U1001,135057,El Herradero Restaurante and Bar,San Luis Potosi,Bar,medium,2.53,False,True,True,1.3393,2.9016
-3,U1001,135032,Cafeteria y Restaurant El Pacifico,San Luis Potosi,"Cafeteria, Contemporary",medium,1.49,False,True,True,1.2716,2.8623
-4,U1001,135041,Luna Cafe,San Luis Potosi,"Bar, Cafeteria",medium,1.24,False,True,True,1.2247,2.4581
-5,U1001,135038,Restaurant la Chalita,San Luis Potosi,Not listed,medium,1.74,False,True,True,1.167,2.4132

@@ -13,9 +13,9 @@ if str(PROJECT_ROOT) not in sys.path:
 import numpy as np
 import pandas as pd
 
-from src_code.data_loader import DEFAULT_DATASET_DIR, RestaurantDataset, load_dataset
-from src_code.features import build_pairwise_context
-from src_code.models import (
+from quadrals.data_loader import DEFAULT_DATASET_DIR, RestaurantDataset, load_dataset
+from quadrals.features import build_pairwise_context
+from quadrals.models import (
     BiasLeastSquaresRecommender,
     HybridLeastSquaresRecommender,
     LegacyZeroFilledLeastSquares,
@@ -194,7 +194,7 @@ def evaluate_pos_basket_pairing(
 ) -> Dict[str, float]:
     """Evaluate leave-one-order-out POS basket cross-sell (HitRate@K and MRR@K)."""
     from collections import defaultdict
-    from src_code.pos_engine import POSMenuRecommender
+    from quadrals.pos_engine import POSMenuRecommender
 
     orders: Dict[str, List] = defaultdict(list)
     for rec in interactions:
@@ -243,7 +243,8 @@ def main() -> None:
     context_features, _ = build_pairwise_context(dataset)
     results_df = cross_validate_models(dataset, context_features, n_folds=5, k=5, random_state=42)
 
-    out_path = PROJECT_ROOT / "src_code" / "evaluation_results.csv"
+    out_path = PROJECT_ROOT / "outputs" / "evaluation_results.csv"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     results_df.to_csv(out_path, index=False)
     print("=== 5-Fold Cross-Validation Results (food_rating) ===")
     print(results_df.to_string(index=False))

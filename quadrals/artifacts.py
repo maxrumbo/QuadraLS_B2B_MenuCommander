@@ -9,8 +9,8 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from src_code.pos_engine import POSMenuRecommender
-from src_code.schemas import CatalogItem, UserEntity
+from quadrals.pos_engine import POSMenuRecommender
+from quadrals.schemas import CatalogItem, UserEntity
 
 ARTIFACT_SCHEMA_VERSION = "1.0"
 

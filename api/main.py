@@ -46,8 +46,8 @@ from api.security import (
 from api.services.cache import build_cache_backend
 from api.services.recommender_service import RecommenderService
 
-SANDBOX_HTML_PATH = PROJECT_ROOT / "sandbox" / "index.html"
-SANDBOX_LOGO_PATH = PROJECT_ROOT / "sandbox" / "logo.svg"
+SANDBOX_HTML_PATH = PROJECT_ROOT / "web" / "index.html"
+SANDBOX_LOGO_PATH = PROJECT_ROOT / "assets" / "brand" / "logo.svg"
 
 
 def create_app(settings: Optional[Settings] = None) -> FastAPI:

@@ -10,20 +10,20 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src_code.data_loader import DEFAULT_DATASET_DIR, PROJECT_ROOT, load_dataset
-from src_code.evaluate import evaluate_predictions, make_per_user_kfold_masks
-from src_code.features import (
+from quadrals.data_loader import DEFAULT_DATASET_DIR, PROJECT_ROOT, load_dataset
+from quadrals.features import (
     CONTEXT_FEATURE_NAMES,
     build_pairwise_context,
     compute_haversine_matrix,
 )
-from src_code.least_squares_model import fit_recommender, main as cli_main, recommend_for_user
-from src_code.models import (
+from quadrals.models import (
     BiasLeastSquaresRecommender,
     HybridLeastSquaresRecommender,
     LegacyZeroFilledLeastSquares,
     MaskedALSRecommender,
 )
+from scripts.evaluate import evaluate_predictions, make_per_user_kfold_masks
+from scripts.recommend_cli import fit_recommender, main as cli_main, recommend_for_user
 
 
 @pytest.fixture(scope="module")
@@ -164,11 +164,11 @@ def test_cli_runs_from_both_root_and_src_dir(tmp_path: Path) -> None:
         df_all.columns
     )
 
-    # Running script directly as subprocess from inside src_code/ must also succeed.
+    # Running script directly as subprocess from inside scripts/ must also succeed.
     out_sub = tmp_path / "sub_recs.csv"
     proc = subprocess.run(
-        [sys.executable, "least_squares_model.py", "--user-id", "U1001", "--output", str(out_sub)],
-        cwd=PROJECT_ROOT / "src_code",
+        [sys.executable, "recommend_cli.py", "--user-id", "U1001", "--output", str(out_sub)],
+        cwd=PROJECT_ROOT / "scripts",
         capture_output=True,
         text=True,
         check=False,

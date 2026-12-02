@@ -8,15 +8,15 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src_code.adapters.uci_adapter import load_uci_as_generic
-from src_code.artifacts import load_model_bundle, save_model_bundle
-from src_code.data_loader import DEFAULT_DATASET_DIR
-from src_code.pos_engine import POSMenuRecommender
-from src_code.schemas import CatalogItem, InteractionRecord, UserEntity
+from quadrals.adapters.uci_adapter import load_uci_as_generic
+from quadrals.artifacts import load_model_bundle, save_model_bundle
+from quadrals.data_loader import SAMPLE_POS_CAFE_PATH
+from quadrals.pos_engine import POSMenuRecommender
+from quadrals.schemas import CatalogItem, InteractionRecord, UserEntity
 
 
 def _load_sample_pos():
-    raw = json.loads((DEFAULT_DATASET_DIR / "sample_pos_cafe.json").read_text(encoding="utf-8"))
+    raw = json.loads(SAMPLE_POS_CAFE_PATH.read_text(encoding="utf-8"))
     items = [
         CatalogItem(
             item_id=x["item_id"],
@@ -160,8 +160,8 @@ def test_zero_interaction_catalog_cold_start_fallback() -> None:
 
 
 def test_evaluate_pos_basket_pairing_and_seed_env(tmp_path: Path) -> None:
-    from sandbox.seed_demo import resolve_env_value
-    from src_code.evaluate import evaluate_pos_basket_pairing
+    from scripts.evaluate import evaluate_pos_basket_pairing
+    from scripts.seed_demo import resolve_env_value
 
     items, _, interactions = _load_sample_pos()
     metrics = evaluate_pos_basket_pairing(items, interactions, k=3)

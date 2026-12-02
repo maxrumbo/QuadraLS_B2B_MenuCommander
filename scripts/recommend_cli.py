@@ -14,14 +14,14 @@ if str(PROJECT_ROOT) not in sys.path:
 import numpy as np
 import pandas as pd
 
-from src_code.data_loader import (
+from quadrals.data_loader import (
     DEFAULT_DATASET_DIR,
     VALID_RATING_TARGETS,
     RestaurantDataset,
     load_dataset,
 )
-from src_code.features import CONTEXT_FEATURE_NAMES, build_pairwise_context
-from src_code.models import (
+from quadrals.features import CONTEXT_FEATURE_NAMES, build_pairwise_context
+from quadrals.models import (
     BiasLeastSquaresRecommender,
     HybridLeastSquaresRecommender,
     MaskedALSRecommender,
@@ -31,7 +31,7 @@ _IDX_CUISINE_OVERLAP = CONTEXT_FEATURE_NAMES.index("cuisine_overlap")
 _IDX_PAYMENT_MATCH = CONTEXT_FEATURE_NAMES.index("payment_match")
 _IDX_BUDGET_COMPAT = CONTEXT_FEATURE_NAMES.index("budget_compatible")
 
-DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "src_code" / "hasil_rekomendasi.csv"
+DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "outputs" / "recommendations.csv"
 
 
 def fit_recommender(

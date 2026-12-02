@@ -16,10 +16,11 @@ WORKDIR /app
 COPY --from=builder /install /usr/local
 COPY alembic.ini ./
 COPY alembic ./alembic
-COPY src_code ./src_code
+COPY quadrals ./quadrals
 COPY api ./api
-COPY sandbox ./sandbox
-COPY dataset/sample_pos_cafe.json ./dataset/sample_pos_cafe.json
+COPY web ./web
+COPY assets/brand/logo.svg ./assets/brand/logo.svg
+COPY data/samples/pos_cafe.json ./data/samples/pos_cafe.json
 
 RUN useradd --create-home --shell /bin/bash appuser \
     && mkdir -p /app/artifacts \

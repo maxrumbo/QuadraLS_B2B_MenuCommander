@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from api.config import Settings
 from api.main import create_app
 from api.worker import process_one_job, retrain_stale_tenants
-from src_code.data_loader import DEFAULT_DATASET_DIR
+from quadrals.data_loader import SAMPLE_POS_CAFE_PATH
 
 ADMIN_SECRET = "test-admin-secret"
 
@@ -105,7 +105,7 @@ def test_api_key_auth_revocation_and_rate_limit(api_client: TestClient) -> None:
 
 
 def test_full_pos_lifecycle_train_recommend_cache_and_analytics(api_client: TestClient) -> None:
-    sample = json.loads((DEFAULT_DATASET_DIR / "sample_pos_cafe.json").read_text(encoding="utf-8"))
+    sample = json.loads(SAMPLE_POS_CAFE_PATH.read_text(encoding="utf-8"))
     tenant = _provision_tenant(api_client, "kopi_nusantara", sample["tenant_name"])
     headers = {"X-API-Key": tenant["api_key"]}
 
